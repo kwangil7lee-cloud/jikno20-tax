@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>연봉 12,300만원 실수령액 · 연말정산 연금저축·IRP·ISA 절세 계산기 (2026 최신)</title>
+<meta name="description" content="연봉 12,300만원 직장인 예상 월 실수령액 약 753만원. 세액공제율 13.2% 적용 시 연금저축·IRP 최대 환급금 118.8만원 계산 결과 확인.">
+<link rel="canonical" href="https://jikno20-tax.pages.dev/salary/12300.html">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif; background: #F1F5F9; color: #0F172A; line-height: 1.5; }
+  .topbar { background: #0F172A; color: #F8FAFC; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
+  .topbar a { color: #F8FAFC; text-decoration: none; font-weight: 800; font-size: 16px; }
+  .topbar .btn-top { background: #0284C7; padding: 6px 12px; border-radius: 8px; font-size: 13px; }
+  .wrap { max-width: 820px; margin: 24px auto; padding: 0 16px 60px; }
+  .breadcrumb { font-size: 13px; color: #64748B; margin-bottom: 12px; }
+  .breadcrumb a { color: #475569; text-decoration: none; }
+  .hero { background: #FFFFFF; border-radius: 16px; padding: 24px; box-shadow: 0 2px 10px rgba(15,23,42,0.05); margin-bottom: 18px; }
+  .badge { display: inline-block; background: #ECFDF5; color: #047857; font-weight: 800; font-size: 12px; padding: 4px 10px; border-radius: 6px; margin-bottom: 8px; }
+  h1 { font-size: 25px; font-weight: 900; letter-spacing: -0.5px; margin-bottom: 6px; }
+  .meta { font-size: 14px; color: #64748B; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 20px; }
+  @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+  .kpi { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px; }
+  .kpi-lbl { font-size: 12px; color: #64748B; font-weight: 700; }
+  .kpi-val { font-size: 20px; font-weight: 900; color: #0F172A; margin-top: 4px; }
+  .kpi-sub { font-size: 12px; color: #475569; margin-top: 2px; }
+  .accent { color: #E11D48; }
+  .blue { color: #0284C7; }
+  .box { background: #FFFFFF; border-radius: 16px; padding: 24px; box-shadow: 0 2px 10px rgba(15,23,42,0.05); margin-bottom: 18px; }
+  h2 { font-size: 18px; font-weight: 800; margin-bottom: 14px; }
+  .calc-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 640px) { .calc-grid { grid-template-columns: repeat(3, 1fr); } }
+  .field label { display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 4px; }
+  .field input { width: 100%; padding: 10px 12px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 15px; font-weight: 700; }
+  .calc-res { background: #0F172A; color: #F8FAFC; border-radius: 12px; padding: 16px; margin-top: 14px; display: flex; justify-content: space-around; text-align: center; }
+  .calc-res div span { display: block; font-size: 12px; color: #94A3B8; }
+  .calc-res div strong { font-size: 20px; color: #38BDF8; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { background: #F8FAFC; text-align: left; padding: 10px; border-bottom: 2px solid #E2E8F0; color: #475569; }
+  td { padding: 10px; border-bottom: 1px solid #F1F5F9; }
+  .cta-banner { background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%); color: #FFFFFF; border-radius: 16px; padding: 24px; text-align: center; margin-bottom: 18px; }
+  .cta-banner h3 { font-size: 19px; font-weight: 800; margin-bottom: 8px; }
+  .cta-banner p { font-size: 14px; color: #CBD5E1; margin-bottom: 16px; }
+  .cta-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .cta-btn { display: inline-block; background: #0284C7; color: #FFFFFF; font-weight: 800; font-size: 14px; padding: 11px 20px; border-radius: 10px; text-decoration: none; }
+  .cta-btn.gold { background: #FACC15; color: #0F172A; }
+  .peer-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (min-width: 640px) { .peer-grid { grid-template-columns: repeat(3, 1fr); } }
+  .peer-card { display: block; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px; text-decoration: none; color: inherit; font-weight: 800; font-size: 14px; }
+  .peer-card:hover { border-color: #0284C7; }
+  .peer-card span { font-size: 12px; color: #0284C7; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a href="/">💰 직노20퍼센트 연봉·절세 계산기</a>
+  <a href="https://t.me/jikno20_radar" target="_blank" class="btn-top">📲 무료 재테크 리포트</a>
+</div>
+<div class="wrap">
+  <div class="breadcrumb"><a href="/">홈</a> &gt; 연봉별 절세 시뮬레이션 &gt; 연봉 12,300만원</div>
+
+  <div class="hero">
+    <span class="badge">총급여 12,300만원 구간 · 세액공제율 13.2% 적용</span>
+    <h1>연봉 12,300만원 연말정산 · ISA·연금·IRP 절세 리포트</h1>
+    <div class="meta">적용 기준: 총급여 5,500만원 초과(13.2% 기본 공제) · 2026.12.04 세법 기준</div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-lbl">예상 월 실수령액</div>
+        <div class="kpi-val">약 753만</div>
+        <div class="kpi-sub">4대보험·소득세 차감 후</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">연금저축+IRP 최대 환급</div>
+        <div class="kpi-val accent">118.8만원</div>
+        <div class="kpi-sub">연 900만원 납입 시</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">연금저축 단독 최대 환급</div>
+        <div class="kpi-val blue">79.2만원</div>
+        <div class="kpi-sub">연 600만원 납입 시</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">ISA 만기전환 추가 환급</div>
+        <div class="kpi-val">+30.0만원</div>
+        <div class="kpi-sub">3,000만원 전환 시 10%</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>🧮 내 납입액 기준 실시간 연말정산 환급액 시뮬레이터</h2>
+    <div class="calc-grid">
+      <div class="field">
+        <label>연금저축 연간 납입액 (최대 600만)</label>
+        <input type="number" id="inPen" value="600" min="0" max="600" oninput="calcTax()">
+      </div>
+      <div class="field">
+        <label>IRP 연간 납입액 (합산 최대 900만)</label>
+        <input type="number" id="inIrp" value="300" min="0" max="900" oninput="calcTax()">
+      </div>
+      <div class="field">
+        <label>ISA 만기 연금계좌 전환액 (만원)</label>
+        <input type="number" id="inIsa" value="0" min="0" max="10000" oninput="calcTax()">
+      </div>
+    </div>
+    <div class="calc-res">
+      <div><span>세액공제 인정 합계</span><strong id="outBase">-</strong></div>
+      <div><span>올해 돌려받는 환급금</span><strong id="outRefund">-</strong></div>
+      <div><span>확정 절세 수익률</span><strong id="outYield">-</strong></div>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>📊 연봉 12,300만원 직장인 최적 절세 계좌 배분 가이드</h2>
+    <table>
+      <thead>
+        <tr><th>우선순위</th><th>계좌 종류</th><th>권장 납입 한도</th><th>절세 혜택 요약</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>1순위</strong></td><td>연금저축펀드</td><td>연 600만원 (월 50만)</td><td>세액공제 13.2% (79.2만원 환급) + 과세이연</td></tr>
+        <tr><td><strong>2순위</strong></td><td>개인형 퇴직연금(IRP)</td><td>연 300만원 (월 25만)</td><td>연금저축 합산 900만원 한도 채울 시 추가 39.6만원 환급</td></tr>
+        <tr><td><strong>3순위</strong></td><td>중개형 ISA 계좌</td><td>연 2,000만원 한도</td><td>배당·매매차익 200~400만원 비과세 + 9.9% 분리과세</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="cta-banner">
+    <h3>🚀 퇴근 후 야근 없이 월 3만 원 무인 자동화 &amp; 재테크 파이프라인</h3>
+    <p>대기업 17년차 실무자의 AI 자동화 바이블(코드·템플릿 팩)과 매일 아침 증시·부동산 자동 브리핑을 받아보세요.</p>
+    <div class="cta-btns">
+      <a href="https://t.me/jikno20_radar" target="_blank" class="cta-btn">📲 매일 아침 무료 리포트 (텔레그램)</a>
+      <a href="https://open.kakao.com/o/s86f7dZi" target="_blank" class="cta-btn gold">📘 AI 자동화 바이블·코드팩 문의</a>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>🔍 인접 연봉 구간 환급금 비교</h2>
+    <div class="peer-grid"><a href="/salary/12000.html" class="peer-card">연봉 12,000만원<br><span>최대 환급 118.8만원</span></a><a href="/salary/12100.html" class="peer-card">연봉 12,100만원<br><span>최대 환급 118.8만원</span></a><a href="/salary/12200.html" class="peer-card">연봉 12,200만원<br><span>최대 환급 118.8만원</span></a><a href="/salary/12400.html" class="peer-card">연봉 12,400만원<br><span>최대 환급 118.8만원</span></a><a href="/salary/12500.html" class="peer-card">연봉 12,500만원<br><span>최대 환급 118.8만원</span></a><a href="/salary/12600.html" class="peer-card">연봉 12,600만원<br><span>최대 환급 118.8만원</span></a></div>
+  </div>
+</div>
+
+<script>
+const RATE = 0.132;
+function calcTax() {
+  const pen = Math.min(600, Math.max(0, parseFloat(document.getElementById("inPen").value) || 0));
+  const irp = Math.max(0, parseFloat(document.getElementById("inIrp").value) || 0);
+  const isa = Math.max(0, parseFloat(document.getElementById("inIsa").value) || 0);
+  const base = Math.min(900, pen + irp);
+  const isaCredit = Math.min(300, isa * 0.10);
+  const refund = (base * RATE) + isaCredit;
+  const totalIn = pen + irp + isa;
+  const yld = totalIn > 0 ? ((refund / totalIn) * 100).toFixed(1) : "0.0";
+  document.getElementById("outBase").innerText = base.toLocaleString() + "만원";
+  document.getElementById("outRefund").innerText = refund.toFixed(1) + "만원";
+  document.getElementById("outYield").innerText = "+" + yld + "%";
+}
+calcTax();
+</script>
+</body>
+</html>

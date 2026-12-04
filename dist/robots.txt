@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://jikno20-tax.pages.dev/sitemap.xml
