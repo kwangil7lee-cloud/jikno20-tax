@@ -240,6 +240,7 @@ def render_index_html(all_metrics):
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="naver-site-verification" content="c6daf7483255ba1e843bf6e4ba5913f22dae768d" />
 <title>직장인 연봉별(3,000만~1.5억) 실수령액 &amp; 연말정산 절세 계산기 ({ISO_DATE[:4]})</title>
 <meta name="description" content="연봉 3,000만원부터 1억 5,000만원까지 100만원 단위 121개 구간별 예상 월 실수령액과 연금저축·IRP·ISA 최대 환급금을 1초 만에 조회하세요.">
 <style>
