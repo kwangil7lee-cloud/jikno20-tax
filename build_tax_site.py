@@ -315,6 +315,9 @@ def main():
     with open("dist/google894f2b1e5c838284.html", "w", encoding="utf-8") as f:
         f.write("google-site-verification: google894f2b1e5c838284.html\n")
 
+    with open("dist/naver4b1860815591ab3a32e2aa5e15312d22.html", "w", encoding="utf-8") as f:
+        f.write("naver-site-verification: naver4b1860815591ab3a32e2aa5e15312d22.html\n")
+
     print(f"빌드 완료! 총 {len(all_metrics) + 1}개 HTML 페이지 + sitemap.xml 생성됨.")
 
 if __name__ == "__main__":
