@@ -51,6 +51,15 @@
   .upload .privacy { color: #FACC15; font-weight: 800; font-size: 13px; margin-top: 12px; }
   .upload .desc { color: #94A3B8; font-size: 13px; margin-top: 6px; }
   #pdfStatus { color: #E2E8F0; font-size: 13.5px; margin-top: 12px; text-align: left; line-height: 1.7; }
+  .ref-note { background: rgba(250,204,21,.12); border: 1px solid rgba(250,204,21,.55); color: #FDE68A; font-weight: 800; font-size: 13.5px; border-radius: 12px; padding: 12px 14px; margin-top: 16px; text-align: left; line-height: 1.6; }
+  .share-row { display: flex; gap: 10px; margin-top: 14px; }
+  .share-row button { flex: 1; border: none; border-radius: 12px; padding: 14px; font-weight: 900; font-size: 15px; cursor: pointer; }
+  .share-row .btn-share { background: #FACC15; color: #0F172A; }
+  .share-row .btn-download { background: #0284C7; color: #fff; }
+  #shareStatus { color: #CBD5E1; font-size: 13px; margin-top: 10px; min-height: 20px; }
+  .apt-link { display: block; background: linear-gradient(135deg, #0F172A, #12325B); border: 1px solid #2563EB; border-radius: 18px; padding: 20px; margin-bottom: 16px; text-decoration: none; }
+  .apt-link strong { color: #FACC15; font-size: 17px; font-weight: 900; display: block; }
+  .apt-link span { color: #CBD5E1; font-size: 13.5px; display: block; margin-top: 5px; line-height: 1.6; }
 </style>
 </head>
 <body>
@@ -80,7 +89,18 @@
       <div><span>과세표준</span><strong id="taxBase">-</strong></div>
       <div><span>한계세율</span><strong id="marginal">-</strong></div>
     </div>
+    <p class="ref-note">⚠ 참고용 추정 결과입니다. 100% 정확한 금액이 아니니 실제 연말정산 결과와 다를 수 있습니다. 최종 금액은 국세청 간소화 자료와 회사 정산 결과로 확인하세요.</p>
+    <div class="share-row">
+      <button type="button" class="btn-share" id="shareCardBtn">📤 결과 카드 공유</button>
+      <button type="button" class="btn-download" id="downloadCardBtn">🖼️ 이미지 다운로드</button>
+    </div>
+    <p id="shareStatus"></p>
   </div>
+
+  <a class="apt-link" href="https://apt-radar-5gh.pages.dev/?utm_source=tax" target="_blank" rel="noopener">
+    <strong>🏠 환급액으로 내 돈 최대치 집 보기 →</strong>
+    <span>직노20퍼센트 아파트 레이더에서 내 현금·연소득으로 갈 수 있는 최대 좋은 곳과 월급으로 버틸 수 있는 집을 확인하세요. 무료·무로그인, 매일 08:30 업데이트.</span>
+  </a>
 
   <div class="card">
     <h2><span class="num">1.</span> 기본 조건</h2>
@@ -131,7 +151,7 @@
   </div>
 
   <p class="disclaimer">
-    이 계산기는 2026년 귀속 기준 추정 계산입니다. 4대보험 본인부담과 기납부세액은 요율로 추정한 값이라 실제 급여명세서·원천징수영수증과 다를 수 있고,
+    이 계산기는 2026년 귀속 기준 추정 계산이며, 참고용으로만 활용해 주세요. 100% 정확한 금액이 아닙니다. 4대보험 본인부담과 기납부세액은 요율로 추정한 값이라 실제 급여명세서·원천징수영수증과 다를 수 있고,
     주택자금·장기주택저당차입금, 중소기업 취업자 감면, 출산·입양 공제 등은 포함하지 않았습니다. 실제 공제는 국세청 연말정산간소화 자료와 회사 정산 결과를 기준으로 확인하세요.<br>
     근거: 소득세법 제47조·제50조·제55조·제59조·제59조의2·제59조의3·제59조의4, 조세특례제한법 제87조·제95조의2·제126조의2,
     <a href="https://www.nts.go.kr" target="_blank">국세청 연말정산 안내</a>. 월세 한도는 2026년 지급분 연 1,000만원이며 1,400만원은 2027년 지급분부터입니다.
@@ -139,11 +159,13 @@
   </p>
   <div class="links">
     <a href="/">연봉별 실수령액 표 보기</a>
+    <a href="https://apt-radar-5gh.pages.dev/?utm_source=tax" target="_blank" rel="noopener">🏠 아파트 레이더에서 내 돈 최대치 집 보기</a>
     <a class="gold" href="https://t.me/jikno20_radar" target="_blank">📲 매일 무료 재테크 리포트</a>
   </div>
 </div>
 <script src="/tax_calc.js"></script>
 <script src="/pdf_parse.js"></script>
+<script src="/result_card.js"></script>
 <script>
 const ids = ["salary","dependents","children","children9","creditCard","debitCash","marketTransit","culture","pension","irp","medical","education","insurance","rent","donation","cheongyak"];
 const fmt = (v) => (Math.round(v * 10) / 10).toLocaleString("ko-KR") + "만원";
@@ -230,6 +252,35 @@ document.getElementById("pdfFile").addEventListener("change", async (event) => {
       : "읽을 수 있는 항목을 찾지 못했습니다. 아래 칸에 직접 입력해 주세요.";
   } catch (e) {
     status.textContent = "PDF를 읽지 못했습니다. 암호가 걸린 파일이거나 이미지 PDF일 수 있습니다. 아래 칸에 직접 입력해 주세요.";
+  }
+});
+
+function makeResultCanvas() {
+  const input = readInput();
+  const summary = ResultCard.buildCardSummary(input, TaxCalc.calculate(input));
+  const canvas = document.createElement("canvas");
+  ResultCard.drawCard(canvas, summary);
+  return { canvas, summary };
+}
+document.getElementById("shareCardBtn").addEventListener("click", async () => {
+  const status = document.getElementById("shareStatus");
+  try {
+    const { canvas, summary } = makeResultCanvas();
+    const mode = await ResultCard.shareOrDownload(canvas, summary);
+    status.textContent = mode === "downloaded" ? "결과 카드 이미지를 다운로드했습니다." : "공유를 열었습니다.";
+  } catch (e) {
+    if (e && e.name === "AbortError") { status.textContent = ""; return; }
+    status.textContent = "공유를 열지 못했습니다. 이미지 다운로드를 이용해 주세요.";
+  }
+});
+document.getElementById("downloadCardBtn").addEventListener("click", async () => {
+  const status = document.getElementById("shareStatus");
+  try {
+    const { canvas, summary } = makeResultCanvas();
+    await ResultCard.downloadCard(canvas, summary);
+    status.textContent = "결과 카드 이미지를 다운로드했습니다.";
+  } catch (e) {
+    status.textContent = "이미지를 만들지 못했습니다. 잠시 후 다시 시도해 주세요.";
   }
 });
 
