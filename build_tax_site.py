@@ -463,7 +463,7 @@ document.getElementById("pdfFile").addEventListener("change", async (event) => {
     for (let i = 1; i <= pdf.numPages; i++) {
       const page = await pdf.getPage(i);
       const content = await page.getTextContent();
-      text += content.items.map(item => item.str).join(" ") + "\n";
+      text += content.items.map(item => item.str).join(" ") + "\\n";
     }
     const { values, matched } = PdfParse.parseSimplificationText(text);
     for (const field of matched) {
