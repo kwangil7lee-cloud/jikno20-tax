@@ -579,7 +579,7 @@ __FAQ_HTML__
 
   <p class="disclaimer">
     이 계산기는 2026년 귀속 기준 추정 계산이며, 참고용으로만 활용해 주세요. 100% 정확한 금액이 아닙니다. 4대보험 본인부담과 기납부세액은 요율로 추정한 값이라 실제 급여명세서·원천징수영수증과 다를 수 있고,
-    주택자금·장기주택저당차입금, 중소기업 취업자 감면, 혼인 세액공제, 난임·미숙아 의료비 특례 등은 포함하지 않았습니다. 실제 공제는 국세청 연말정산간소화 자료와 회사 정산 결과를 기준으로 확인하세요.<br>
+    주택자금·장기주택저당차입금, 중소기업 취업자 감면, 혼인 세액공제, 난임·미숙아 의료비 특례 등은 포함하지 않았습니다. 세액공제가 산출세액보다 크면 초과분은 환급되지 않습니다. 실제 공제는 국세청 연말정산간소화 자료와 회사 정산 결과를 기준으로 확인하세요.<br>
     근거: 소득세법 제47조·제50조·제51조·제55조·제59조·제59조의2·제59조의3·제59조의4, 조세특례제한법 제58조·제87조·제95조의2·제126조의2,
     <a href="https://www.nts.go.kr" target="_blank">국세청 연말정산 안내</a>. 국민연금 기준소득월액 상한은 2026년 1~6월 637만원, 7~12월 659만원을 적용했습니다. 월세 한도는 2026년 지급분 연 1,000만원이며 1,400만원은 2027년 지급분부터입니다.
     입력값은 브라우저 안에서만 계산되고 저장·전송되지 않습니다.
@@ -615,7 +615,9 @@ function render() {
   document.getElementById("prepaid").textContent = fmt(r.prepaid * 1.1);
   document.getElementById("taxBase").textContent = fmt(r.taxBase);
   document.getElementById("marginal").textContent = Math.round(r.marginalRate * 100) + "%";
-  document.getElementById("summaryLine").textContent = "세액공제 합계 " + fmt(r.totalCredit) + " (근로소득세액공제 " + fmt(r.earnedCredit) + " · 자녀·출산 " + fmt(r.childCredit + r.birthCredit) + " · 연금계좌 " + fmt(r.pensionCredit) + " · 특별/표준 " + fmt(r.specialOrStandard) + " · 월세 " + fmt(r.rentCredit) + ")";
+  let summary = "세액공제 합계 " + fmt(r.totalCredit) + " (근로소득세액공제 " + fmt(r.earnedCredit) + " · 자녀·출산 " + fmt(r.childCredit + r.birthCredit) + " · 연금계좌 " + fmt(r.pensionCredit) + " · 특별/표준 " + fmt(r.specialOrStandard) + " · 월세 " + fmt(r.rentCredit) + ")";
+  if (r.totalCredit > r.calculatedTax + 0.05) summary += " · 산출세액을 넘는 " + fmt(r.totalCredit - r.calculatedTax) + "은 환급되지 않음";
+  document.getElementById("summaryLine").textContent = summary;
   const rows = [
     ["근로소득공제", r.earnedDeduction, "총급여 구간별 자동 공제"],
     ["인적공제 (기본+추가)", r.personalDeduction, "기본 1명당 150만원" + (r.additionalPersonal > 0 ? " · 추가공제 " + fmt(r.additionalPersonal) : "")],
