@@ -518,9 +518,12 @@ render();
 </html>"""
 
 
+FEATURED_SALARIES = {3000, 4000, 5000, 6000, 7000, 8000, 10000, 15000}
+
+
 def render_index_html(all_metrics):
     cards = "".join(
-        f"""<a href="/salary/{m['salary']}.html" class="card">
+        f"""<a href="/salary/{m['salary']}.html" class="card{' featured' if m['salary'] in FEATURED_SALARIES else ''}" data-salary="{m['salary']}">
           <div class="c-top">총급여 {m['salary']:,}만원 · 공제율 {m['rate_label']}</div>
           <div class="c-nm">월 실수령 약 {m['net_monthly']:,}만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>{m['max_total_refund']}만원</strong></div>
@@ -555,6 +558,9 @@ def render_index_html(all_metrics):
   .c-nm {{ font-size: 16px; font-weight: 900; margin: 3px 0; }}
   .c-sub {{ font-size: 13px; color: #334155; }}
   .c-sub strong {{ color: #E11D48; }}
+  .card.hidden {{ display: none; }}
+  .list-note {{ text-align: center; color: #64748B; font-size: 13px; font-weight: 700; margin-bottom: 14px; }}
+  .no-result {{ display: none; text-align: center; color: #64748B; font-size: 14px; font-weight: 700; padding: 28px 0; }}
 </style>
 </head>
 <body>
@@ -563,15 +569,33 @@ def render_index_html(all_metrics):
   <h1>💰 직장인 연봉별 실수령 · 절세 시뮬레이터</h1>
   <p>{NOW_STR} 세법 기준 · 연봉 3,000만~1억 5,000만원 121개 구간 정밀 분석</p>
   <div class="jump-box">
-    <input type="number" id="salInput" placeholder="내 연봉 입력 (예: 6500)" min="3000" max="15000" step="100">
+    <input type="number" id="salInput" placeholder="내 연봉 검색 (예: 6500)" min="3000" max="15000" step="100" inputmode="numeric" oninput="filterCards()">
     <button onclick="goSal()">바로 조회</button>
   </div>
   <a class="cta-year" href="/year-end.html">🧮 2026년 귀속 연말정산 환급 계산기 →</a>
 </div>
 <div class="wrap">
-  <div class="grid">{cards}</div>
+  <p class="list-note" id="listNote">대표 연봉만 먼저 보여드려요. 위에서 연봉을 검색하면 전체 121개 구간이 나와요.</p>
+  <div class="grid" id="salaryGrid">{cards}</div>
+  <p class="no-result" id="noResult">해당 연봉 구간이 없어요. 3,000만~1억 5,000만원 사이로 입력해 보세요.</p>
 </div>
 <script>
+function filterCards() {{
+  const q = document.getElementById("salInput").value.trim();
+  const cards = document.querySelectorAll("#salaryGrid .card");
+  let shown = 0;
+  cards.forEach(function (card) {{
+    const sal = card.getAttribute("data-salary");
+    const show = q === "" ? card.classList.contains("featured") : sal.indexOf(q) === 0;
+    card.classList.toggle("hidden", !show);
+    if (show) shown++;
+  }});
+  document.getElementById("noResult").style.display = shown === 0 ? "block" : "none";
+  document.getElementById("listNote").textContent = q === ""
+    ? "대표 연봉만 먼저 보여드려요. 위에서 연봉을 검색하면 전체 121개 구간이 나와요."
+    : "검색 결과 " + shown + "개 구간이에요. 검색어를 지우면 대표 연봉으로 돌아가요.";
+}}
+filterCards();
 function goSal() {{
   let v = parseInt(document.getElementById("salInput").value, 10) || 6000;
   v = Math.min(15000, Math.max(3000, Math.round(v / 100) * 100));
