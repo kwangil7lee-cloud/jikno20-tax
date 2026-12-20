@@ -16,7 +16,8 @@
     ["pension", ["연금저축계좌", "연금저축 납입액", "연금저축"]],
     ["irp", ["개인형퇴직연금", "퇴직연금계좌", "IRP 납입액", "IRP"]],
     ["education", ["교육비세액공제", "교육비 지출액", "교육비"]],
-    ["donation", ["기부금세액공제", "기부금액", "기부금"]],
+    ["hometownDonation", ["고향사랑기부금", "고향사랑 기부금", "고향사랑기부"]],
+    ["donation", ["일반기부금", "기부금세액공제", "기부금액", "기부금"]],
     ["rent", ["월세액세액공제", "월세 지급액", "월세액", "월세"]],
     ["cheongyak", ["주택청약종합저축", "주택마련저축", "청약저축 납입액", "청약저축"]],
   ];
@@ -49,6 +50,11 @@
         while (true) {
           const idx = clean.indexOf(keyword, from);
           if (idx === -1) break;
+          // 일반기부금의 짧은 키워드 "기부금"이 고향사랑기부금을 잘못 잡지 않게 건너뛴다
+          if (field === "donation" && clean.slice(Math.max(0, idx - 5), idx).trim() === "고향사랑") {
+            from = idx + keyword.length;
+            continue;
+          }
           const amounts = amountsAfter(clean, idx + keyword.length, 40);
           if (amounts.length) {
             // 키워드 바로 뒤 첫 금액만 읽고, 같은 항목이 여러 번 나오면 가장 큰 값을 연간 합계로 본다

@@ -38,4 +38,12 @@ assert.deepStrictEqual(empty.values, {});
 const small = parseSimplificationText("의료비 2026년 3건");
 assert.strictEqual(small.values.medical, undefined);
 
+// 고향사랑기부금은 일반 기부금과 따로 읽는다 ("기부금" 부분 문자열에 걸리지 않게)
+const hometown = parseSimplificationText("고향사랑기부금 150,000원");
+assert.strictEqual(hometown.values.hometownDonation, 15);
+assert.strictEqual(hometown.values.donation, undefined);
+const hometown2 = parseSimplificationText("고향사랑 기부금 100,000원 일반기부금 500,000원");
+assert.strictEqual(hometown2.values.hometownDonation, 10);
+assert.strictEqual(hometown2.values.donation, 50);
+
 console.log("test_pdf_parse: all tests passed");
