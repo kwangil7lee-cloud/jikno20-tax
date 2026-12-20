@@ -6,6 +6,7 @@ from build_tax_site import (
     calc_salary_metrics,
     build_year_end_jsonld,
     render_detail_html,
+    render_index_html,
     render_year_end_html,
     social_insurance_estimate,
 )
@@ -90,6 +91,49 @@ class DetailPageTest(unittest.TestCase):
     def test_jsonld_builder(self):
         data = json.loads(build_year_end_jsonld())
         self.assertEqual(data["@context"], "https://schema.org")
+
+
+class MobileLayoutTest(unittest.TestCase):
+    """모바일(360~412px) 좌우 잘림·숫자+단위 중간 꺾임 방지용 공통 CSS 회귀 테스트."""
+
+    def pages(self):
+        idx = render_index_html([
+            {"salary": s, "rate_label": "13.2%", "net_monthly": 300, "max_total_refund": 118.8}
+            for s in range(3000, 15001, 100)
+        ])
+        return {
+            "index": idx,
+            "year-end": render_year_end_html(),
+            "detail": render_detail_html(calc_salary_metrics(5000)),
+        }
+
+    def test_text_size_adjust_and_keep_all(self):
+        for name, html in self.pages().items():
+            with self.subTest(page=name):
+                self.assertIn("-webkit-text-size-adjust: 100%", html)
+                self.assertIn("text-size-adjust: 100%", html)
+                # 한글 단어(숫자+만원/%) 중간에서 줄바꿈되지 않도록 keep-all
+                self.assertIn("word-break: keep-all", html)
+
+    def test_two_column_grids_use_minmax_zero(self):
+        for name, html in self.pages().items():
+            with self.subTest(page=name):
+                self.assertIn("minmax(0, 1fr)", html)
+                self.assertNotRegex(html, r"repeat\(2,\s*1fr\)")
+
+    def test_index_refund_amount_never_wraps(self):
+        html = self.pages()["index"]
+        self.assertRegex(html, r"\.c-sub strong \{[^}]*white-space: nowrap")
+
+    def test_mobile_slack_padding(self):
+        pages = self.pages()
+        self.assertIn("@media (max-width: 480px)", pages["index"])
+        self.assertIn(".wrap { padding: 0 12px 48px; }", pages["index"])
+        self.assertIn(".wrap { padding: 0 12px 48px; }", pages["detail"])
+        self.assertIn("@media (max-width: 420px)", pages["year-end"])
+        for name, page in pages.items():
+            with self.subTest(page=name):
+                self.assertIn("min-width: 0", page)
 
 
 if __name__ == "__main__":
