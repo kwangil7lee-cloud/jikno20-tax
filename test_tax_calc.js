@@ -76,4 +76,64 @@ const r5 = T.calculate({ salary: 5000 });
 near(r5.specialOrStandard, 13, "standard credit");
 near(r5.refund, 0, "no deduction refund 0");
 
+// 국민연금 기준소득월액 상한: 2026년 1~6월 637만원, 7~12월 659만원
+// 월 833.3만원이면 (637 + 659) * 6 * 4.75% = 369.36만원
+near(T.socialInsurance(10000).pension, 369.36, "pension cap split 2026");
+// 월 650만원이면 상반기는 상한 637만원, 하반기는 실제 월급 650만원 -> (637+650)*6*4.75% = 366.795
+near(T.socialInsurance(7800).pension, 366.795, "pension half-year cap");
+
+// 추가 인적공제: 경로우대 100만, 장애인 200만, 한부모 100만, 부녀자 50만(근로소득금액 3,000만 이하)
+near(T.calculate({ salary: 5000, dependents: 1, seniorCount: 1 }).personalDeduction, 150 * 2 + 100, "senior extra");
+near(T.calculate({ salary: 5000, dependents: 1, disabledCount: 1 }).personalDeduction, 150 * 2 + 200, "disabled extra");
+near(T.calculate({ salary: 5000, familyCredit: "singleParent" }).personalDeduction, 150 + 100, "single parent");
+near(T.calculate({ salary: 5000, familyCredit: "femaleHead" }).personalDeduction, 150, "female head over 30M income");
+near(T.calculate({ salary: 3000, familyCredit: "femaleHead" }).personalDeduction, 150 + 50, "female head eligible");
+near(T.calculate({ salary: 3000, familyCredit: "singleParent" }).personalDeduction, 150 + 100, "single parent overrides female");
+
+// 출산·입양 세액공제: 첫째 30·둘째 50·셋째 이상 70
+assert.strictEqual(T.calculate({ salary: 5000, birthCredit: 30 }).birthCredit, 30);
+assert.strictEqual(T.calculate({ salary: 5000, birthCredit: 70 }).birthCredit, 70);
+
+// 고향사랑기부금: 10만원 100/110, 15만원 11.09만, 30만원 14.59만
+near(T.hometownDonationCredit(10), 9.0909, "hometown 10");
+near(T.hometownDonationCredit(15), 11.0909, "hometown 15");
+near(T.hometownDonationCredit(30), 14.5909, "hometown 30");
+// 일반기부금 50만원은 15% = 7.5만, 고향사랑은 별도로 더해진다
+near(T.calculate({ salary: 5000, donation: 50, hometownDonation: 15 }).hometownCredit, 11.0909, "hometown credit in calc");
+
+// ISA 만기전환: 전환액도 기본 한도에 포함되고, 전환액의 10%(최대 300만)가 추가
+const r6 = T.calculate({ salary: 5000, pension: 600, irp: 300, isa: 3000 });
+near(r6.pensionBase, 900, "isa base cap");
+near(r6.isaExtraBase, 300, "isa extra base cap");
+near(r6.pensionEligible, 1200, "isa eligible total");
+near(r6.pensionCredit, 180, "isa credit 15% of 1200");
+const r7 = T.calculate({ salary: 6000, isa: 1000 });
+near(r7.pensionBase, 900, "isa fills base");
+near(r7.isaExtraBase, 100, "isa extra 10%");
+near(r7.pensionEligible, 1000, "isa eligible");
+
+// 9세 이상 자녀 수는 기본공제 대상 자녀 수를 넘을 수 없다
+assert.strictEqual(T.calculate({ salary: 5000, children: 0, children9: 2 }).childCredit, 0);
+assert.strictEqual(T.calculate({ salary: 5000, children: 1, children9: 3 }).childCredit, 25);
+assert.strictEqual(T.calculate({ salary: 5000, children: 2, children9: 2 }).childCredit, 55);
+
+// 카드 공제: 기본한도와 추가한도를 나눠 계산 (기본한도는 체크카드로, 추가한도는 전통시장·대중교통·문화로)
+const c1 = T.cardDeduction({ salary: 6000, creditCard: 1800, debitCash: 600, marketTransit: 150, culture: 50, children: 1 });
+near(c1.deduction, 300, "card default deduction");
+near(c1.basic, 300, "card default basic");
+near(c1.basicRemaining, 50, "card default basic remaining");
+near(c1.additionalRemaining, 300, "card default additional remaining");
+const c2 = T.cardDeduction({ salary: 6000, creditCard: 3000, marketTransit: 1000, children: 0 });
+near(c2.deduction, 600, "card basic+additional cap");
+near(c2.basicRemaining, 0, "card basic full");
+near(c2.additionalRemaining, 0, "card additional full");
+// 총급여 7,000만원 초과는 문화체육 사용액을 공제 대상에서 제외
+const c3 = T.cardDeduction({ salary: 8000, creditCard: 0, debitCash: 0, marketTransit: 0, culture: 1000, children: 0 });
+near(c3.deduction, 0, "culture not eligible over 7000");
+
+// 기본한도가 남았을 때는 체크카드 기준 안내가 나온다 (추가한도 문구와 섞이지 않음)
+const r8 = T.calculate({ salary: 6000, dependents: 1, children: 1, creditCard: 1800, debitCash: 600, marketTransit: 150, culture: 50, pension: 600, medical: 250, insurance: 100, donation: 50, cheongyak: 240 });
+assert.ok(r8.actions.some(a => a.label.includes("기본한도가 50만원 남았습니다")), "card basic remaining action");
+assert.ok(r8.actions.some(a => a.note.includes("체크카드·현금영수증 기준 약 166.7만원")), "card action note");
+
 console.log("test_tax_calc: all tests passed");

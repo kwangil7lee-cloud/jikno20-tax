@@ -11,9 +11,74 @@ ISO_DATE = datetime.now(KST).strftime("%Y-%m-%d")
 SITE_BASE_URL = "https://jikno20-tax.pages.dev"
 TELEGRAM_URL = "https://t.me/jikno20_radar"
 KAKAO_URL = "https://open.kakao.com/o/s86f7dZi"
+BLOG_URL = "https://m.blog.naver.com/pois85"
+APT_RADAR_URL = "https://apt-radar-5gh.pages.dev/?utm_source=tax"
+OG_IMAGE_URL = f"{SITE_BASE_URL}/og-image.png"
+
+
+def earned_income_deduction(salary):
+    """근로소득공제 (소득세법 제47조, 2026년 귀속)"""
+    if salary <= 500:
+        d = salary * 0.7
+    elif salary <= 1500:
+        d = 350 + (salary - 500) * 0.4
+    elif salary <= 4500:
+        d = 750 + (salary - 1500) * 0.15
+    elif salary <= 10000:
+        d = 1200 + (salary - 4500) * 0.05
+    else:
+        d = 1475 + (salary - 10000) * 0.02
+    return min(2000, d)
+
+
+def income_tax(tax_base):
+    """종합소득 산출세액 (소득세법 제55조)"""
+    brackets = [
+        (1400, 0.06, 0), (5000, 0.15, 126), (8800, 0.24, 576),
+        (15000, 0.35, 1544), (30000, 0.38, 1994), (50000, 0.40, 2594),
+        (100000, 0.42, 3594), (float("inf"), 0.45, 6594),
+    ]
+    for limit, rate, deduct in brackets:
+        if tax_base <= limit:
+            return max(0, tax_base * rate - deduct)
+    return 0
+
+
+def earned_tax_credit(salary, tax):
+    """근로소득세액공제 (소득세법 제59조)"""
+    if salary <= 3300:
+        limit = 74
+    elif salary <= 7000:
+        limit = max(66, 74 - (salary - 3300) * 0.008)
+    elif salary <= 12000:
+        limit = max(50, 66 - (salary - 7000) * 0.5)
+    else:
+        limit = max(20, 50 - (salary - 12000) * 0.5)
+    raw = tax * 0.55 if tax <= 130 else 71.5 + (tax - 130) * 0.3
+    return min(raw, limit)
+
+
+def social_insurance_estimate(salary):
+    """2026년 4대보험 근로자 부담 추정 (만원)
+
+    국민연금 4.75%: 기준소득월액 상한이 2026년 1~6월 637만원, 7~12월 659만원으로 바뀐다.
+    건강보험 3.595%, 장기요양 건강보험료의 13.14%, 고용보험 0.9%.
+    """
+    monthly = salary / 12
+    pension = (min(monthly, 637) + min(monthly, 659)) * 6 * 0.0475
+    health = salary * 0.03595
+    care = health * 0.1314
+    employment = salary * 0.009
+    total = pension + health + care + employment
+    return {"pension": pension, "health": health, "care": care, "employment": employment, "total": total}
+
 
 def calc_salary_metrics(salary_man):
-    """연봉(만원) 기준 근사 실수령액 및 연금저축/IRP 세액공제 계산"""
+    """총급여(만원) 기준 실수령액 추정 및 연금저축/IRP/ISA 세액공제 계산
+
+    실수령액은 본인 1인(부양가족 없음) 기준으로 4대보험과 연말정산 산출세액에서
+    근로소득세액공제·표준세액공제만 반영한 추정치다. 비과세 식대 등은 총급여에 포함하지 않는다.
+    """
     # 세액공제율: 총급여 5,500만원 이하 16.5%, 초과 13.2% (지방소득세 포함)
     credit_rate = 0.165 if salary_man <= 5500 else 0.132
     rate_label = "16.5%" if salary_man <= 5500 else "13.2%"
@@ -21,21 +86,18 @@ def calc_salary_metrics(salary_man):
     # 연금저축 최대 600만원, IRP 합산 최대 900만원 한도 기준 최대 환급액
     max_pension_refund = round(600 * credit_rate, 1)
     max_total_refund = round(900 * credit_rate, 1)
-    isa_bonus_refund = round(300 * 0.10, 1)  # ISA 만기 연금전환 10% (최대 300만원)
+    # ISA 만기 후 60일 내 연금계좌 전환: 전환금액의 10%(최대 300만원)가 공제 대상에 추가된다.
+    # 3,000만원을 전환하면 추가 공제 대상 300만원 × 세액공제율(지방세 포함)만큼 더 돌려받는다.
+    isa_bonus_refund = round(min(300, 3000 * 0.10) * credit_rate, 1)
 
-    # 간이 월 실수령액 추정 (4대보험 + 근로소득세 근사치)
-    if salary_man <= 3000:
-        eff_tax = 0.115
-    elif salary_man <= 5000:
-        eff_tax = 0.145
-    elif salary_man <= 8000:
-        eff_tax = 0.185
-    elif salary_man <= 11000:
-        eff_tax = 0.225
-    else:
-        eff_tax = 0.265
-
-    net_annual = round(salary_man * (1 - eff_tax))
+    social = social_insurance_estimate(salary_man)
+    earned = earned_income_deduction(salary_man)
+    personal = 150  # 본인 기본공제
+    tax_base = max(0, salary_man - earned - personal - social["total"])
+    calculated = income_tax(tax_base)
+    final_tax = max(0, calculated - earned_tax_credit(salary_man, calculated) - 13)  # 표준세액공제 13만원
+    local_tax = final_tax * 0.1
+    net_annual = salary_man - social["total"] - final_tax - local_tax
     net_monthly = round(net_annual / 12)
 
     return {
@@ -46,20 +108,24 @@ def calc_salary_metrics(salary_man):
         "max_total_refund": max_total_refund,
         "isa_bonus_refund": isa_bonus_refund,
         "net_monthly": net_monthly,
+        "social_monthly": round(social["total"] / 12),
+        "tax_monthly": round((final_tax + local_tax) / 12),
     }
 
 def render_detail_html(m):
     s = m["salary"]
     title = f"연봉 {s:,}만원 실수령액 · 연말정산 연금저축·IRP·ISA 절세 계산기 ({ISO_DATE[:4]} 최신)"
     desc = (
-        f"연봉 {s:,}만원 직장인 예상 월 실수령액 약 {m['net_monthly']:,}만원. "
-        f"세액공제율 {m['rate_label']} 적용 시 연금저축·IRP 최대 환급금 {m['max_total_refund']}만원 계산 결과 확인."
+        f"연봉 {s:,}만원 직장인 예상 월 실수령액 약 {m['net_monthly']:,}만원(본인 1인 기준). "
+        f"세액공제율 {m['rate_label']} 적용 시 연금저축·IRP 최대 환급금 {m['max_total_refund']}만원, "
+        f"ISA 만기 연금전환 추가 환급 최대 {m['isa_bonus_refund']}만원."
     )
+    page_url = f"{SITE_BASE_URL}/salary/{s}"
 
-    # 주변 연봉 구간 내부 링크 (±500만원 단위 6개)
+    # 주변 연봉 구간 내부 링크 (100만원 단위 ±300만원 중 6개)
     peers = [x for x in range(max(3000, s - 300), min(15000, s + 300) + 1, 100) if x != s][:6]
     peer_links = "".join(
-        f'<a href="/salary/{p}.html" class="peer-card">연봉 {p:,}만원<br><span>최대 환급 {round(900 * (0.165 if p <= 5500 else 0.132), 1)}만원</span></a>'
+        f'<a href="/salary/{p}" class="peer-card">연봉 {p:,}만원<br><span>최대 환급 {round(900 * (0.165 if p <= 5500 else 0.132), 1)}만원</span></a>'
         for p in peers
     )
 
@@ -70,7 +136,20 @@ def render_detail_html(m):
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<link rel="canonical" href="{SITE_BASE_URL}/salary/{s}.html">
+<link rel="canonical" href="{page_url}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="직노20퍼센트 절세 레이더">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="{page_url}">
+<meta property="og:image" content="{OG_IMAGE_URL}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{title}">
+<meta name="twitter:description" content="{desc}">
+<meta name="twitter:image" content="{OG_IMAGE_URL}">
+<meta name="theme-color" content="#0F172A">
 <style>
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   body {{ font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif; background: #F1F5F9; color: #0F172A; line-height: 1.5; }}
@@ -84,6 +163,7 @@ def render_detail_html(m):
   .badge {{ display: inline-block; background: #ECFDF5; color: #047857; font-weight: 800; font-size: 12px; padding: 4px 10px; border-radius: 6px; margin-bottom: 8px; }}
   h1 {{ font-size: 25px; font-weight: 900; letter-spacing: -0.5px; margin-bottom: 6px; }}
   .meta {{ font-size: 14px; color: #64748B; }}
+  .meta-note {{ font-size: 12.5px; color: #94A3B8; margin-top: 4px; }}
   .kpi-grid {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 20px; }}
   @media (min-width: 640px) {{ .kpi-grid {{ grid-template-columns: repeat(4, 1fr); }} }}
   .kpi {{ background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px; }}
@@ -129,12 +209,13 @@ def render_detail_html(m):
     <span class="badge">총급여 {s:,}만원 구간 · 세액공제율 {m['rate_label']} 적용</span>
     <h1>연봉 {s:,}만원 연말정산 · ISA·연금·IRP 절세 리포트</h1>
     <div class="meta">적용 기준: 총급여 5,500만원 {'이하(16.5% 우대 공제)' if s <= 5500 else '초과(13.2% 기본 공제)'} · {NOW_STR} 세법 기준</div>
+    <div class="meta-note">월 실수령액은 본인 1인·부양가족 없음(표준세액공제 반영) 기준 추정이며, 비과세 식대 등은 총급여에 포함하지 않습니다.</div>
 
     <div class="kpi-grid">
       <div class="kpi">
         <div class="kpi-lbl">예상 월 실수령액</div>
         <div class="kpi-val">약 {m['net_monthly']:,}만</div>
-        <div class="kpi-sub">4대보험·소득세 차감 후</div>
+        <div class="kpi-sub">4대보험 월 {m['social_monthly']:,}만·소득세 월 {m['tax_monthly']:,}만 차감 후</div>
       </div>
       <div class="kpi">
         <div class="kpi-lbl">연금저축+IRP 최대 환급</div>
@@ -149,7 +230,7 @@ def render_detail_html(m):
       <div class="kpi">
         <div class="kpi-lbl">ISA 만기전환 추가 환급</div>
         <div class="kpi-val">+{m['isa_bonus_refund']}만원</div>
-        <div class="kpi-sub">3,000만원 전환 시 10%</div>
+        <div class="kpi-sub">3,000만원 전환 시 · 공제대상 300만원의 {m['rate_label']}</div>
       </div>
     </div>
   </div>
@@ -170,6 +251,7 @@ def render_detail_html(m):
         <input type="number" id="inIsa" value="0" min="0" max="10000" oninput="calcTax()">
       </div>
     </div>
+    <p class="kpi-sub" style="margin-top:10px">ISA 전환금액은 연금계좌 납입액에 포함되고, 전환액의 10%(최대 300만원)가 기본 900만원 한도에 추가됩니다. IRP로 옮기거나 연금저축 600만원·IRP 300만원으로 나누면 추가 한도까지 1,200만원이 인정됩니다.</p>
     <div class="calc-res">
       <div><span>세액공제 인정 합계</span><strong id="outBase">-</strong></div>
       <div><span>올해 돌려받는 환급금</span><strong id="outRefund">-</strong></div>
@@ -195,8 +277,9 @@ def render_detail_html(m):
     <h3>🚀 퇴근 후 야근 없이 월 3만 원 무인 자동화 &amp; 재테크 파이프라인</h3>
     <p>대기업 17년차 실무자의 AI 자동화 바이블(코드·템플릿 팩)과 매일 아침 증시·부동산 자동 브리핑을 받아보세요.</p>
     <div class="cta-btns">
+      <a href="/year-end" class="cta-btn gold">2026년 귀속 연말정산 환급 계산기 →</a>
       <a href="{TELEGRAM_URL}" target="_blank" class="cta-btn">📲 매일 아침 무료 리포트 (텔레그램)</a>
-      <a href="{KAKAO_URL}" target="_blank" class="cta-btn gold">📘 AI 자동화 바이블·코드팩 문의</a>
+      <a href="{KAKAO_URL}" target="_blank" class="cta-btn">📘 AI 자동화 바이블·코드팩 문의</a>
     </div>
   </div>
 
@@ -212,12 +295,13 @@ function calcTax() {{
   const pen = Math.min(600, Math.max(0, parseFloat(document.getElementById("inPen").value) || 0));
   const irp = Math.max(0, parseFloat(document.getElementById("inIrp").value) || 0);
   const isa = Math.max(0, parseFloat(document.getElementById("inIsa").value) || 0);
-  const base = Math.min(900, pen + irp);
-  const isaCredit = Math.min(300, isa * 0.10);
-  const refund = (base * RATE) + isaCredit;
+  const base = Math.min(900, pen + irp + isa);
+  const isaExtra = Math.min(300, isa * 0.10);
+  const eligible = base + isaExtra;
+  const refund = eligible * RATE;
   const totalIn = pen + irp + isa;
   const yld = totalIn > 0 ? ((refund / totalIn) * 100).toFixed(1) : "0.0";
-  document.getElementById("outBase").innerText = base.toLocaleString() + "만원";
+  document.getElementById("outBase").innerText = eligible.toLocaleString() + "만원";
   document.getElementById("outRefund").innerText = refund.toFixed(1) + "만원";
   document.getElementById("outYield").innerText = "+" + yld + "%";
 }}
@@ -226,15 +310,78 @@ calcTax();
 </body>
 </html>"""
 
+YEAR_END_FAQ = [
+    ("2026년 귀속 연말정산은 언제 하나요?",
+     "2026년에 낸 급여·카드·의료비·연금저축 등을 정산해 2027년 1~2월에 회사에 공제신고서를 내고, 보통 2월 급여에 환급·추징이 반영됩니다."),
+    ("환급금은 언제 들어오나요?",
+     "회사가 국세청에서 근로소득 지급명세서를 제출하고 정산을 마친 뒤 급여일에 맞춰 지급합니다. 회사에서 반영되지 않았거나 놓친 공제가 있으면 5년 이내 경정청구로 돌려받을 수 있습니다."),
+    ("계산기 결과가 실제 환급액과 다른 이유는?",
+     "4대보험료와 기납부세액은 요율과 입력값으로 추정하고, 주택자금·장기주택저당차입금 이자, 중소기업 취업자 감면, 혼인 세액공제, 난임·미숙아 의료비 특례 등은 반영하지 않았기 때문입니다. 최종 금액은 국세청 간소화 자료와 회사 정산 결과로 확인하세요."),
+    ("2026년 귀속 연말정산에서 달라진 점은?",
+     "신용카드 등 소득공제 기본한도가 자녀 수에 따라 늘었습니다(총급여 7,000만원 이하 1명 350만·2명 이상 400만원, 초과 1명 275만·2명 이상 300만원). 자녀세액공제는 9세 이상 자녀가 대상이며 2017년생은 제외됩니다. 고향사랑기부금은 10만원 초과 20만원 이하 구간 공제율이 40%로 올랐고, 월세 세액공제 한도는 2026년 지급분까지 1,000만원입니다(2027년 지급분부터 1,400만원)."),
+    ("연금저축·IRP는 얼마까지 넣는 게 좋나요?",
+     "총급여 5,500만원 이하면 세액공제율 15%(지방소득세 포함 16.5%)를 받을 수 있어 연금저축 600만원과 IRP 300만원을 합쳐 900만원까지 채우는 것이 유리합니다. ISA 만기자금을 60일 안에 연금계좌로 옮기면 전환금액의 10%(최대 300만원)가 공제 대상에 추가됩니다."),
+    ("소득공제 문턱은 어떻게 되나요?",
+     "신용카드·체크카드·현금영수증 사용액은 총급여의 25%를 넘는 금액부터, 의료비는 총급여의 3%를 넘는 금액부터 공제됩니다. 카드 사용액이 문턱을 넘었다면 체크카드·현금영수증(30%)과 전통시장·대중교통(40%)을 쓰는 편이 유리합니다."),
+]
+
+
+def build_year_end_jsonld():
+    data = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "WebApplication",
+                "name": "2026년 귀속 연말정산 환급 계산기",
+                "url": f"{SITE_BASE_URL}/year-end",
+                "applicationCategory": "FinanceApplication",
+                "operatingSystem": "Web",
+                "inLanguage": "ko-KR",
+                "description": "총급여와 카드·의료비·연금저축·IRP·월세·기부금을 넣으면 2026년 귀속 연말정산 예상 환급액과 항목별 공제, 남은 한도를 계산합니다.",
+                "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"},
+                "publisher": {"@type": "Organization", "name": "직노20퍼센트 절세 레이더", "url": SITE_BASE_URL},
+            },
+            {
+                "@type": "FAQPage",
+                "mainEntity": [
+                    {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+                    for q, a in YEAR_END_FAQ
+                ],
+            },
+        ],
+    }
+    return json.dumps(data, ensure_ascii=False, indent=2)
+
+
 def render_year_end_html():
-    return """<!DOCTYPE html>
+    faq_html = "".join(
+        f"<dt>{q}</dt><dd>{a}</dd>" for q, a in YEAR_END_FAQ
+    )
+    jsonld = build_year_end_jsonld()
+    html = """<!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>2026년 귀속 연말정산 환급 계산기 | 직노20퍼센트 절세 레이더</title>
-<meta name="description" content="총급여와 카드·의료비·연금저축·IRP·월세 조건을 넣으면 2026년 귀속 연말정산 예상 환급액과 항목별 공제, 남은 한도를 바로 계산합니다.">
-<link rel="canonical" href="https://jikno20-tax.pages.dev/year-end.html">
+<meta name="description" content="총급여와 카드·의료비·연금저축·IRP·월세·기부금을 넣으면 2026년 귀속 연말정산 예상 환급액과 항목별 공제, 남은 한도를 바로 계산합니다.">
+<link rel="canonical" href="https://jikno20-tax.pages.dev/year-end">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="직노20퍼센트 절세 레이더">
+<meta property="og:title" content="2026년 귀속 연말정산 환급 계산기 | 직노20퍼센트">
+<meta property="og:description" content="총급여와 카드·의료비·연금저축·IRP·월세·기부금을 넣으면 2026년 귀속 예상 환급액과 항목별 공제, 남은 한도를 바로 계산합니다.">
+<meta property="og:url" content="https://jikno20-tax.pages.dev/year-end">
+<meta property="og:image" content="https://jikno20-tax.pages.dev/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="2026년 귀속 연말정산 환급 계산기 | 직노20퍼센트">
+<meta name="twitter:description" content="총급여와 카드·의료비·연금저축·IRP·월세·기부금을 넣으면 2026년 귀속 예상 환급액과 항목별 공제, 남은 한도를 바로 계산합니다.">
+<meta name="twitter:image" content="https://jikno20-tax.pages.dev/og-image.png">
+<meta name="theme-color" content="#0B1220">
+<script type="application/ld+json">
+__JSONLD__
+</script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif; background: #0B1220; color: #F8FAFC; line-height: 1.5; }
@@ -250,18 +397,20 @@ def render_year_end_html():
   .card { background: #111C30; border: 1px solid #1E3A5F; border-radius: 18px; padding: 20px; margin-bottom: 16px; }
   .card h2 { font-size: 17px; font-weight: 900; margin-bottom: 6px; }
   .card h2 .num { color: #38BDF8; }
-  .hint { color: #94A3B8; font-size: 13px; margin-bottom: 14px; }
+  .hint { color: #94A3B8; font-size: 13px; margin-bottom: 14px; line-height: 1.65; }
   .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
   @media (min-width: 640px) { .grid { grid-template-columns: repeat(3, 1fr); } }
   .field label { display: block; font-size: 12px; font-weight: 700; color: #CBD5E1; margin-bottom: 5px; min-height: 32px; }
-  .field input { width: 100%; padding: 12px; border: 1px solid #334155; border-radius: 12px; background: #0B1220; color: #F8FAFC; font-size: 16px; font-weight: 800; }
-  .field input:focus { outline: 2px solid #38BDF8; border-color: #38BDF8; }
+  .field input, .field select { width: 100%; padding: 12px; border: 1px solid #334155; border-radius: 12px; background: #0B1220; color: #F8FAFC; font-size: 16px; font-weight: 800; }
+  .field input:focus, .field select:focus { outline: 2px solid #38BDF8; border-color: #38BDF8; }
+  .group-title { grid-column: 1 / -1; color: #38BDF8; font-size: 12.5px; font-weight: 800; margin-top: 4px; }
   .result { background: linear-gradient(135deg, #0F172A, #12325B); border: 1px solid #2563EB; border-radius: 18px; padding: 22px; margin-bottom: 16px; text-align: center; }
   .result .lbl { color: #93C5FD; font-size: 13px; font-weight: 800; }
   .result .big { font-size: 36px; font-weight: 900; color: #FACC15; margin: 6px 0; }
   .result .row { display: flex; justify-content: space-around; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
   .result .row div span { display: block; color: #94A3B8; font-size: 12px; }
   .result .row div strong { font-size: 17px; }
+  .summary-line { color: #93C5FD; font-size: 12.5px; margin-top: 12px; line-height: 1.6; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
   td { padding: 10px 4px; border-bottom: 1px solid #1E293B; color: #E2E8F0; }
   td:last-child { text-align: right; font-weight: 800; white-space: nowrap; }
@@ -281,20 +430,24 @@ def render_year_end_html():
   .upload .desc { color: #94A3B8; font-size: 13px; margin-top: 6px; }
   #pdfStatus { color: #E2E8F0; font-size: 13.5px; margin-top: 12px; text-align: left; line-height: 1.7; }
   .ref-note { background: rgba(250,204,21,.12); border: 1px solid rgba(250,204,21,.55); color: #FDE68A; font-weight: 800; font-size: 13.5px; border-radius: 12px; padding: 12px 14px; margin-top: 16px; text-align: left; line-height: 1.6; }
-  .share-row { display: flex; gap: 10px; margin-top: 14px; }
-  .share-row button { flex: 1; border: none; border-radius: 12px; padding: 14px; font-weight: 900; font-size: 15px; cursor: pointer; }
+  .share-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .share-row button { flex: 1 1 120px; border: none; border-radius: 12px; padding: 13px 10px; font-weight: 900; font-size: 14px; cursor: pointer; }
   .share-row .btn-share { background: #FACC15; color: #0F172A; }
   .share-row .btn-download { background: #0284C7; color: #fff; }
+  .share-row .btn-copy { background: #1E3A5F; color: #E2E8F0; }
   #shareStatus { color: #CBD5E1; font-size: 13px; margin-top: 10px; min-height: 20px; }
   .apt-link { display: block; background: linear-gradient(135deg, #0F172A, #12325B); border: 1px solid #2563EB; border-radius: 18px; padding: 20px; margin-bottom: 16px; text-decoration: none; }
   .apt-link strong { color: #FACC15; font-size: 17px; font-weight: 900; display: block; }
   .apt-link span { color: #CBD5E1; font-size: 13.5px; display: block; margin-top: 5px; line-height: 1.6; }
+  .faq dt { font-weight: 800; font-size: 14.5px; color: #F8FAFC; margin-top: 16px; }
+  .faq dt:first-child { margin-top: 0; }
+  .faq dd { color: #94A3B8; font-size: 13.5px; line-height: 1.75; margin-top: 4px; }
 </style>
 </head>
 <body>
 <div class="topbar">
   <a class="brand" href="/">직노<em>20퍼센트</em> 절세 레이더</a>
-  <a class="btn-top" href="https://t.me/jikno20_radar" target="_blank">📲 무료 리포트</a>
+  <a class="btn-top" href="https://t.me/jikno20_radar" target="_blank">무료 리포트</a>
 </div>
 <div class="wrap">
   <span class="pill">2026년 귀속 · 2027년 초 정산 기준</span>
@@ -302,9 +455,9 @@ def render_year_end_html():
   <p class="sub">내 조건을 넣으면 예상 환급·추징과 항목별 공제, 남은 한도까지 바로 보여드립니다. 금액 단위는 만원입니다.</p>
 
   <div class="upload">
-    <label for="pdfFile">📄 연말정산간소화 PDF 올려서 자동 채우기</label>
+    <label for="pdfFile">연말정산간소화 PDF 올려서 자동 채우기</label>
     <input type="file" id="pdfFile" accept="application/pdf,.pdf">
-    <p class="privacy">🔒 PDF는 서버로 전송되지 않고 이 브라우저 안에서만 읽습니다. 개인정보가 밖으로 나가지 않습니다.</p>
+    <p class="privacy">PDF는 서버로 전송되지 않고 이 브라우저 안에서만 읽습니다. 개인정보가 밖으로 나가지 않습니다.</p>
     <p class="desc">카드 사용액·의료비·보험료·연금저축/IRP 등 읽을 수 있는 항목만 채웁니다. 못 읽은 항목은 직접 입력해 주시고, 채워진 값도 한 번 확인해 주세요.</p>
     <div id="pdfStatus"></div>
   </div>
@@ -318,34 +471,53 @@ def render_year_end_html():
       <div><span>과세표준</span><strong id="taxBase">-</strong></div>
       <div><span>한계세율</span><strong id="marginal">-</strong></div>
     </div>
-    <p class="ref-note">⚠ 참고용 추정 결과입니다. 100% 정확한 금액이 아니니 실제 연말정산 결과와 다를 수 있습니다. 최종 금액은 국세청 간소화 자료와 회사 정산 결과로 확인하세요.</p>
+    <p class="summary-line" id="summaryLine"></p>
+    <p class="ref-note">참고용 추정 결과입니다. 100% 정확한 금액이 아니니 실제 연말정산 결과와 다를 수 있습니다. 최종 금액은 국세청 간소화 자료와 회사 정산 결과로 확인하세요.</p>
     <div class="share-row">
-      <button type="button" class="btn-share" id="shareCardBtn">📤 결과 카드 공유</button>
-      <button type="button" class="btn-download" id="downloadCardBtn">🖼️ 이미지 다운로드</button>
+      <button type="button" class="btn-share" id="shareCardBtn">결과 카드 공유</button>
+      <button type="button" class="btn-download" id="downloadCardBtn">이미지 다운로드</button>
+      <button type="button" class="btn-copy" id="copySummaryBtn">요약 복사</button>
     </div>
     <p id="shareStatus"></p>
   </div>
 
   <a class="apt-link" href="https://apt-radar-5gh.pages.dev/?utm_source=tax" target="_blank" rel="noopener">
-    <strong>🏠 환급액으로 내 돈 최대치 집 보기 →</strong>
+    <strong>환급액으로 내 돈 최대치 집 보기 →</strong>
     <span>직노20퍼센트 아파트 레이더에서 내 현금·연소득으로 갈 수 있는 최대 좋은 곳과 월급으로 버틸 수 있는 집을 확인하세요. 무료·무로그인, 매일 08:30 업데이트.</span>
   </a>
 
   <div class="card">
     <h2><span class="num">1.</span> 기본 조건</h2>
-    <p class="hint">총급여는 비과세(식대 등)를 뺀 연간 급여입니다. 부양가족은 본인을 뺀 기본공제 대상자 수입니다.</p>
+    <p class="hint">총급여는 비과세(식대 등)를 뺀 연간 급여입니다. 부양가족은 본인을 뺀 기본공제 대상자 수이고, 경로우대·장애인도 이 안에 포함해 주세요.</p>
     <div class="grid">
       <div class="field"><label>총급여 (만원)</label><input type="number" id="salary" value="6000" min="0" inputmode="numeric"></div>
       <div class="field"><label>부양가족 수 (본인 제외)</label><input type="number" id="dependents" value="1" min="0" max="10" inputmode="numeric"></div>
       <div class="field"><label>기본공제 대상 자녀 수</label><input type="number" id="children" value="1" min="0" max="10" inputmode="numeric"></div>
-      <div class="field"><label>그중 9세 이상 자녀 수</label><input type="number" id="children9" value="0" min="0" max="10" inputmode="numeric"></div>
+      <div class="field"><label>그중 9세 이상 자녀 수 (2017년생 제외)</label><input type="number" id="children9" value="0" min="0" max="10" inputmode="numeric"></div>
       <div class="field"><label>기납부 소득세 (만원, 비우면 추정)</label><input type="number" id="prepaidInput" placeholder="자동 추정" min="0" inputmode="numeric"></div>
+      <div class="field"><label>경로우대 인원 (70세 이상, 1명당 100만)</label><input type="number" id="seniorCount" value="0" min="0" max="10" inputmode="numeric"></div>
+      <div class="field"><label>장애인 인원 (1명당 200만)</label><input type="number" id="disabledCount" value="0" min="0" max="10" inputmode="numeric"></div>
+      <div class="field"><label>본인 추가공제</label>
+        <select id="familyCredit">
+          <option value="">해당 없음</option>
+          <option value="singleParent">한부모 (100만원)</option>
+          <option value="femaleHead">부녀자 (50만원, 종합소득 3천만 이하)</option>
+        </select>
+      </div>
+      <div class="field"><label>올해 출산·입양</label>
+        <select id="birthCredit">
+          <option value="0">해당 없음</option>
+          <option value="30">첫째 (30만원)</option>
+          <option value="50">둘째 (50만원)</option>
+          <option value="70">셋째 이상 (70만원)</option>
+        </select>
+      </div>
     </div>
   </div>
 
   <div class="card">
     <h2><span class="num">2.</span> 카드 사용액 (연간, 중복 없이 나눠 입력)</h2>
-    <p class="hint">총급여 25%를 넘는 금액부터 공제됩니다. 신용카드 15%, 체크카드·현금영수증 30%, 전통시장·대중교통 40%, 도서·공연 등은 총급여 7,000만원 이하만 30%입니다.</p>
+    <p class="hint">총급여 25%를 넘는 금액부터 공제됩니다. 신용카드 15%, 체크카드·현금영수증 30%, 전통시장·대중교통 40%, 도서·공연 등은 총급여 7,000만원 이하만 30%입니다. 기본한도는 총급여 7,000만원 이하 300만원(자녀 1명 350만·2명 이상 400만원), 초과 250만원(1명 275만·2명 이상 300만원)이고, 전통시장·대중교통·문화체육은 별도 추가한도(300만원·200만원)가 있습니다.</p>
     <div class="grid">
       <div class="field"><label>신용카드</label><input type="number" id="creditCard" value="1800" min="0" inputmode="numeric"></div>
       <div class="field"><label>체크카드·현금영수증</label><input type="number" id="debitCash" value="600" min="0" inputmode="numeric"></div>
@@ -356,15 +528,17 @@ def render_year_end_html():
 
   <div class="card">
     <h2><span class="num">3.</span> 세액공제 항목</h2>
-    <p class="hint">교육비는 한도 내 인정액(취학전·초중고 1명당 300만원, 대학생 900만원), 기부금은 인정 기부금을 넣어주세요. 월세는 무주택 세대주 등 요건을 갖춘 경우만 입력하세요.</p>
+    <p class="hint">연금저축 600만·IRP 합산 900만원 한도이고, ISA 만기전환은 전환액의 10%(최대 300만원)가 공제 대상에 추가됩니다. 교육비는 한도 내 인정액(취학전·초중고 1명당 300만원, 대학생 900만원), 월세는 무주택 세대주 등 요건을 갖춘 경우만 입력하세요. 의료비는 총급여 3%를 넘는 금액의 15%이며, 이 계산기는 일반 부양가족 기준 연 700만원 한도로 단순화했습니다(본인·65세 이상·장애인은 한도 없음).</p>
     <div class="grid">
       <div class="field"><label>연금저축 납입액 (연 600만 한도)</label><input type="number" id="pension" value="600" min="0" inputmode="numeric"></div>
       <div class="field"><label>IRP 납입액 (합산 900만 한도)</label><input type="number" id="irp" value="0" min="0" inputmode="numeric"></div>
-      <div class="field"><label>의료비 (실손 보전 제외)</label><input type="number" id="medical" value="250" min="0" inputmode="numeric"></div>
+      <div class="field"><label>ISA 만기 연금전환액 (전환액의 10%, 최대 300만 추가)</label><input type="number" id="isa" value="0" min="0" inputmode="numeric"></div>
+      <div class="field"><label>의료비 (실손 보전 제외, 일반 부양가족 700만 한도)</label><input type="number" id="medical" value="250" min="0" inputmode="numeric"></div>
       <div class="field"><label>교육비 인정액</label><input type="number" id="education" value="0" min="0" inputmode="numeric"></div>
       <div class="field"><label>보장성보험료 (연 100만 한도)</label><input type="number" id="insurance" value="100" min="0" inputmode="numeric"></div>
       <div class="field"><label>월세 연간 지급액 (연 1,000만 한도)</label><input type="number" id="rent" value="0" min="0" inputmode="numeric"></div>
-      <div class="field"><label>기부금 인정액</label><input type="number" id="donation" value="50" min="0" inputmode="numeric"></div>
+      <div class="field"><label>일반기부금 인정액 (1천만원 초과분 30%)</label><input type="number" id="donation" value="50" min="0" inputmode="numeric"></div>
+      <div class="field"><label>고향사랑기부금 (10만원 이하 전액, 10~20만원 40%, 이후 15%)</label><input type="number" id="hometownDonation" value="0" min="0" inputmode="numeric"></div>
       <div class="field"><label>주택청약 납입액 (연 300만 한도)</label><input type="number" id="cheongyak" value="240" min="0" inputmode="numeric"></div>
     </div>
   </div>
@@ -375,56 +549,68 @@ def render_year_end_html():
   </div>
 
   <div class="card">
-    <h2>💡 남은 한도 · 지금 하면 얼마 절세?</h2>
+    <h2>남은 한도 · 지금 하면 얼마 절세?</h2>
     <div id="actions"></div>
+  </div>
+
+  <div class="card">
+    <h2>자주 묻는 질문</h2>
+    <dl class="faq">
+__FAQ_HTML__
+    </dl>
   </div>
 
   <p class="disclaimer">
     이 계산기는 2026년 귀속 기준 추정 계산이며, 참고용으로만 활용해 주세요. 100% 정확한 금액이 아닙니다. 4대보험 본인부담과 기납부세액은 요율로 추정한 값이라 실제 급여명세서·원천징수영수증과 다를 수 있고,
-    주택자금·장기주택저당차입금, 중소기업 취업자 감면, 출산·입양 공제 등은 포함하지 않았습니다. 실제 공제는 국세청 연말정산간소화 자료와 회사 정산 결과를 기준으로 확인하세요.<br>
-    근거: 소득세법 제47조·제50조·제55조·제59조·제59조의2·제59조의3·제59조의4, 조세특례제한법 제87조·제95조의2·제126조의2,
-    <a href="https://www.nts.go.kr" target="_blank">국세청 연말정산 안내</a>. 월세 한도는 2026년 지급분 연 1,000만원이며 1,400만원은 2027년 지급분부터입니다.
+    주택자금·장기주택저당차입금, 중소기업 취업자 감면, 혼인 세액공제, 난임·미숙아 의료비 특례 등은 포함하지 않았습니다. 실제 공제는 국세청 연말정산간소화 자료와 회사 정산 결과를 기준으로 확인하세요.<br>
+    근거: 소득세법 제47조·제50조·제51조·제55조·제59조·제59조의2·제59조의3·제59조의4, 조세특례제한법 제58조·제87조·제95조의2·제126조의2,
+    <a href="https://www.nts.go.kr" target="_blank">국세청 연말정산 안내</a>. 국민연금 기준소득월액 상한은 2026년 1~6월 637만원, 7~12월 659만원을 적용했습니다. 월세 한도는 2026년 지급분 연 1,000만원이며 1,400만원은 2027년 지급분부터입니다.
     입력값은 브라우저 안에서만 계산되고 저장·전송되지 않습니다.
   </p>
   <div class="links">
     <a href="/">연봉별 실수령액 표 보기</a>
-    <a href="https://apt-radar-5gh.pages.dev/?utm_source=tax" target="_blank" rel="noopener">🏠 아파트 레이더에서 내 돈 최대치 집 보기</a>
-    <a class="gold" href="https://t.me/jikno20_radar" target="_blank">📲 매일 무료 재테크 리포트</a>
+    <a href="https://apt-radar-5gh.pages.dev/?utm_source=tax" target="_blank" rel="noopener">아파트 레이더에서 내 돈 최대치 집 보기</a>
+    <a href="https://m.blog.naver.com/pois85" target="_blank" rel="noopener">직노20퍼센트 블로그</a>
+    <a class="gold" href="https://t.me/jikno20_radar" target="_blank">매일 무료 재테크 리포트</a>
   </div>
 </div>
 <script src="/tax_calc.js"></script>
 <script src="/pdf_parse.js"></script>
 <script src="/result_card.js"></script>
 <script>
-const ids = ["salary","dependents","children","children9","creditCard","debitCash","marketTransit","culture","pension","irp","medical","education","insurance","rent","donation","cheongyak"];
-const fmt = (v) => (Math.round(v * 10) / 10).toLocaleString("ko-KR") + "만원";
+const ids = ["salary","dependents","children","children9","seniorCount","disabledCount","birthCredit","creditCard","debitCash","marketTransit","culture","pension","irp","isa","medical","education","insurance","rent","donation","hometownDonation","cheongyak"];
+const fmt = (v) => { const n = Math.round(Number(v) * 10) / 10; return (Object.is(n, -0) ? 0 : n).toLocaleString("ko-KR") + "만원"; };
 function readInput() {
   const o = {};
   for (const id of ids) o[id] = parseFloat(document.getElementById(id).value) || 0;
+  o.familyCredit = document.getElementById("familyCredit").value;
   const pre = document.getElementById("prepaidInput").value;
   o.prepaid = pre === "" ? null : parseFloat(pre) || 0;
   return o;
 }
 function render() {
   const r = TaxCalc.calculate(readInput());
-  const refund = r.refund;
+  let refund = Math.round(r.refund * 10) / 10;
+  if (Math.abs(refund) < 0.05) refund = 0;
   document.getElementById("refundLabel").textContent = refund >= 0 ? "예상 환급액 (지방소득세 포함)" : "예상 추가 납부액 (지방소득세 포함)";
   document.getElementById("refundBig").textContent = fmt(Math.abs(refund));
   document.getElementById("finalTax").textContent = fmt(r.finalTax + r.localTax);
   document.getElementById("prepaid").textContent = fmt(r.prepaid * 1.1);
   document.getElementById("taxBase").textContent = fmt(r.taxBase);
   document.getElementById("marginal").textContent = Math.round(r.marginalRate * 100) + "%";
+  document.getElementById("summaryLine").textContent = "세액공제 합계 " + fmt(r.totalCredit) + " (근로소득세액공제 " + fmt(r.earnedCredit) + " · 자녀·출산 " + fmt(r.childCredit + r.birthCredit) + " · 연금계좌 " + fmt(r.pensionCredit) + " · 특별/표준 " + fmt(r.specialOrStandard) + " · 월세 " + fmt(r.rentCredit) + ")";
   const rows = [
     ["근로소득공제", r.earnedDeduction, "총급여 구간별 자동 공제"],
-    ["인적공제 (기본공제)", r.personalDeduction, "1명당 150만원"],
-    ["4대보험 본인부담 (추정)", r.social.total, "국민연금·건강·장기요양·고용"],
-    ["신용카드 등 소득공제", r.card.deduction, "기본한도 " + fmt(r.card.basicLimit) + " + 추가한도 " + fmt(r.card.additionalLimit) + ", 남은 한도 " + fmt(r.card.remainingLimit)],
-    ["주택청약 소득공제", r.cheongyakDeduction, "납입액 300만원 한도의 40%"],
+    ["인적공제 (기본+추가)", r.personalDeduction, "기본 1명당 150만원" + (r.additionalPersonal > 0 ? " · 추가공제 " + fmt(r.additionalPersonal) : "")],
+    ["4대보험 본인부담 (추정)", r.social.total, "국민연금·건강·장기요양·고용 (2026년 요율)"],
+    ["신용카드 등 소득공제", r.card.deduction, "기본한도 " + fmt(r.card.basicLimit) + " 중 " + fmt(r.card.basic) + " · 추가한도 " + fmt(r.card.additionalLimit) + " 중 " + fmt(r.card.additional)],
+    ["주택청약 소득공제", r.cheongyakDeduction, "납입액 300만원 한도의 40% (총급여 7,000만원 이하)"],
     ["산출세액", r.calculatedTax, "과세표준 " + fmt(r.taxBase)],
     ["근로소득세액공제", -r.earnedCredit, ""],
-    ["자녀세액공제", -r.childCredit, "9세 이상 자녀 기준"],
-    ["연금계좌 세액공제", -r.pensionCredit, "인정액 " + fmt(r.pensionBase) + " × " + Math.round(r.pensionRate * 100) + "%, 남은 한도 " + fmt(r.pensionRemaining)],
-    ["특별세액공제/표준세액공제", -r.specialOrStandard, "보험 " + fmt(r.insuranceCredit) + " · 의료 " + fmt(r.medicalCredit) + " · 교육 " + fmt(r.educationCredit) + " · 기부 " + fmt(r.donationCredit)],
+    ["자녀세액공제", -r.childCredit, "9세 이상 자녀 기준 (2017년생 제외)"],
+    ["출산·입양 세액공제", -r.birthCredit, r.birthCredit > 0 ? "2026년 출산·입양 자녀" : "해당 시 첫째 30·둘째 50·셋째 이상 70만원"],
+    ["연금계좌 세액공제", -r.pensionCredit, "인정액 " + fmt(r.pensionEligible) + " × " + Math.round(r.pensionRate * 100) + "%" + (r.isaExtraBase > 0 ? " (ISA 전환 추가 " + fmt(r.isaExtraBase) + " 포함)" : "") + ", 남은 한도 " + fmt(r.pensionRemaining)],
+    ["특별세액공제/표준세액공제", -r.specialOrStandard, "보험 " + fmt(r.insuranceCredit) + " · 의료 " + fmt(r.medicalCredit) + " · 교육 " + fmt(r.educationCredit) + " · 기부 " + fmt(r.donationCredit) + " · 고향사랑 " + fmt(r.hometownCredit)],
     ["월세 세액공제", -r.rentCredit, r.rentEligible ? "공제율 " + Math.round(r.rentRate * 100) + "%, 한도 1,000만원" : "총급여 8,000만원 초과는 대상 아님"],
     ["결정세액 (소득세)", r.finalTax, "지방소득세 " + fmt(r.localTax) + " 별도"],
   ];
@@ -435,8 +621,9 @@ function render() {
     ? r.actions.map(a => "<div class='action'><strong>" + a.label + (a.saving > 0 ? " → 약 " + fmt(a.saving) + " 절세" : "") + "</strong><p>" + a.note + "</p></div>").join("")
     : "<p class='hint'>주요 한도를 모두 채웠습니다.</p>";
 }
-for (const id of [...ids, "prepaidInput"]) document.getElementById(id).addEventListener("input", render);
-const FIELD_LABELS = { salary: "총급여", creditCard: "신용카드", debitCash: "체크카드·현금영수증", marketTransit: "전통시장·대중교통", culture: "도서·공연 등", medical: "의료비", insurance: "보장성보험료", pension: "연금저축", irp: "IRP", education: "교육비", donation: "기부금", rent: "월세", cheongyak: "주택청약" };
+for (const id of [...ids, "familyCredit", "prepaidInput"]) document.getElementById(id).addEventListener("input", render);
+document.getElementById("familyCredit").addEventListener("change", render);
+const FIELD_LABELS = { salary: "총급여", creditCard: "신용카드", debitCash: "체크카드·현금영수증", marketTransit: "전통시장·대중교통", culture: "도서·공연 등", medical: "의료비", insurance: "보장성보험료", pension: "연금저축", irp: "IRP", education: "교육비", donation: "일반기부금", hometownDonation: "고향사랑기부금", rent: "월세", cheongyak: "주택청약" };
 function loadPdfJs() {
   return new Promise((resolve, reject) => {
     if (window.pdfjsLib) return resolve(window.pdfjsLib);
@@ -463,7 +650,7 @@ document.getElementById("pdfFile").addEventListener("change", async (event) => {
     for (let i = 1; i <= pdf.numPages; i++) {
       const page = await pdf.getPage(i);
       const content = await page.getTextContent();
-      text += content.items.map(item => item.str).join(" ") + "\\n";
+      text += content.items.map(item => item.str).join(" ") + " ";
     }
     const { values, matched } = PdfParse.parseSimplificationText(text);
     for (const field of matched) {
@@ -474,8 +661,8 @@ document.getElementById("pdfFile").addEventListener("change", async (event) => {
     const all = Object.keys(FIELD_LABELS);
     const missing = all.filter(f => !matched.includes(f)).map(f => FIELD_LABELS[f]);
     status.innerHTML = matched.length
-      ? "✅ 읽은 항목: " + matched.map(f => FIELD_LABELS[f] + " " + fmt(values[f])).join(", ")
-        + (missing.length ? "<br>✏️ 못 읽은 항목은 직접 입력해 주세요: " + missing.join(", ") : "")
+      ? "읽은 항목: " + matched.map(f => FIELD_LABELS[f] + " " + fmt(values[f])).join(", ")
+        + (missing.length ? "<br>못 읽은 항목은 직접 입력해 주세요: " + missing.join(", ") : "")
         + "<br>채워진 값이 실제 간소화 자료와 같은지 한 번 확인해 주세요."
       : "읽을 수 있는 항목을 찾지 못했습니다. 아래 칸에 직접 입력해 주세요.";
   } catch (e) {
@@ -511,11 +698,33 @@ document.getElementById("downloadCardBtn").addEventListener("click", async () =>
     status.textContent = "이미지를 만들지 못했습니다. 잠시 후 다시 시도해 주세요.";
   }
 });
+function buildSummaryText() {
+  const input = readInput();
+  const r = TaxCalc.calculate(input);
+  let refund = Math.round(r.refund * 10) / 10;
+  if (Math.abs(refund) < 0.05) refund = 0;
+  const head = refund >= 0 ? "예상 환급액" : "예상 추가 납부액";
+  return "2026년 귀속 연말정산 " + head + " " + fmt(Math.abs(refund)) + " (지방소득세 포함)"
+    + " / 결정세액 " + fmt(r.finalTax + r.localTax) + " · 기납부세액(추정) " + fmt(r.prepaid * 1.1)
+    + " / 총급여 " + fmt(r.salary) + " · 과세표준 " + fmt(r.taxBase)
+    + " / 세액공제 연금계좌 " + fmt(r.pensionCredit) + " · 특별/표준 " + fmt(r.specialOrStandard) + " · 월세 " + fmt(r.rentCredit)
+    + " (참고용 추정) https://jikno20-tax.pages.dev/year-end";
+}
+document.getElementById("copySummaryBtn").addEventListener("click", async () => {
+  const status = document.getElementById("shareStatus");
+  try {
+    await navigator.clipboard.writeText(buildSummaryText());
+    status.textContent = "결과 요약을 복사했습니다.";
+  } catch (e) {
+    status.textContent = "복사 권한이 없으면 이미지 다운로드를 이용해 주세요.";
+  }
+});
 
 render();
 </script>
 </body>
 </html>"""
+    return html.replace("__FAQ_HTML__", faq_html).replace("__JSONLD__", jsonld.replace("</", "<\\/"))
 
 
 FEATURED_SALARIES = {3000, 4000, 5000, 6000, 7000, 8000, 10000, 15000}
@@ -523,7 +732,7 @@ FEATURED_SALARIES = {3000, 4000, 5000, 6000, 7000, 8000, 10000, 15000}
 
 def render_index_html(all_metrics):
     cards = "".join(
-        f"""<a href="/salary/{m['salary']}.html" class="card{' featured' if m['salary'] in FEATURED_SALARIES else ''}" data-salary="{m['salary']}">
+        f"""<a href="/salary/{m['salary']}" class="card{' featured' if m['salary'] in FEATURED_SALARIES else ''}" data-salary="{m['salary']}">
           <div class="c-top">총급여 {m['salary']:,}만원 · 공제율 {m['rate_label']}</div>
           <div class="c-nm">월 실수령 약 {m['net_monthly']:,}만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>{m['max_total_refund']}만원</strong></div>
@@ -538,6 +747,23 @@ def render_index_html(all_metrics):
 <meta name="naver-site-verification" content="c6daf7483255ba1e843bf6e4ba5913f22dae768d" />
 <title>직장인 연봉별(3,000만~1.5억) 실수령액 &amp; 연말정산 절세 계산기 ({ISO_DATE[:4]})</title>
 <meta name="description" content="연봉 3,000만원부터 1억 5,000만원까지 100만원 단위 121개 구간별 예상 월 실수령액과 연금저축·IRP·ISA 최대 환급금을 1초 만에 조회하세요.">
+<link rel="canonical" href="{SITE_BASE_URL}/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="직노20퍼센트 절세 레이더">
+<meta property="og:title" content="직장인 연봉별 실수령액 &amp; 연말정산 절세 계산기 | 직노20퍼센트">
+<meta property="og:description" content="연봉 3,000만~1억 5,000만원 121개 구간별 예상 월 실수령액과 연금저축·IRP·ISA 최대 환급금을 바로 확인하세요.">
+<meta property="og:url" content="{SITE_BASE_URL}/">
+<meta property="og:image" content="{OG_IMAGE_URL}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="직장인 연봉별 실수령액 &amp; 연말정산 절세 계산기 | 직노20퍼센트">
+<meta name="twitter:description" content="연봉 3,000만~1억 5,000만원 121개 구간별 예상 월 실수령액과 연금저축·IRP·ISA 최대 환급금을 바로 확인하세요.">
+<meta name="twitter:image" content="{OG_IMAGE_URL}">
+<meta name="theme-color" content="#0F172A">
+<script type="application/ld+json">
+{{"@context":"https://schema.org","@type":"WebSite","name":"직노20퍼센트 절세 레이더","url":"{SITE_BASE_URL}/","inLanguage":"ko-KR","description":"연봉별 실수령액과 연금저축·IRP·ISA 절세, 2026년 귀속 연말정산 환급액을 계산하는 무료 도구입니다."}}
+</script>
 <style>
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   body {{ font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif; background: #F1F5F9; color: #0F172A; line-height: 1.5; }}
@@ -560,24 +786,26 @@ def render_index_html(all_metrics):
   .c-sub strong {{ color: #E11D48; }}
   .card.hidden {{ display: none; }}
   .list-note {{ text-align: center; color: #64748B; font-size: 13px; font-weight: 700; margin-bottom: 14px; }}
+  .basis-note {{ text-align: center; color: #94A3B8; font-size: 12px; line-height: 1.7; margin-top: 20px; }}
   .no-result {{ display: none; text-align: center; color: #64748B; font-size: 14px; font-weight: 700; padding: 28px 0; }}
 </style>
 </head>
 <body>
 <div class="header">
   <div class="brand">직노20퍼센트 절세 레이더</div>
-  <h1>💰 직장인 연봉별 실수령 · 절세 시뮬레이터</h1>
+  <h1>직장인 연봉별 실수령 · 절세 시뮬레이터</h1>
   <p>{NOW_STR} 세법 기준 · 연봉 3,000만~1억 5,000만원 121개 구간 정밀 분석</p>
   <div class="jump-box">
     <input type="number" id="salInput" placeholder="내 연봉 검색 (예: 6500)" min="3000" max="15000" step="100" inputmode="numeric" oninput="filterCards()">
     <button onclick="goSal()">바로 조회</button>
   </div>
-  <a class="cta-year" href="/year-end.html">🧮 2026년 귀속 연말정산 환급 계산기 →</a>
+  <a class="cta-year" href="/year-end">2026년 귀속 연말정산 환급 계산기 →</a>
 </div>
 <div class="wrap">
   <p class="list-note" id="listNote">대표 연봉만 먼저 보여드려요. 위에서 연봉을 검색하면 전체 121개 구간이 나와요.</p>
   <div class="grid" id="salaryGrid">{cards}</div>
   <p class="no-result" id="noResult">해당 연봉 구간이 없어요. 3,000만~1억 5,000만원 사이로 입력해 보세요.</p>
+  <p class="basis-note">월 실수령액은 본인 1인·부양가족 없음(표준세액공제 반영) 기준 추정이며, 비과세 식대 등은 총급여에 포함하지 않습니다. 4대보험은 2026년 근로자 요율(국민연금 4.75%·건강보험 3.595%·장기요양 13.14%·고용보험 0.9%)을 적용했습니다.</p>
 </div>
 <script>
 function filterCards() {{
@@ -599,7 +827,7 @@ filterCards();
 function goSal() {{
   let v = parseInt(document.getElementById("salInput").value, 10) || 6000;
   v = Math.min(15000, Math.max(3000, Math.round(v / 100) * 100));
-  location.href = "/salary/" + v + ".html";
+  location.href = "/salary/" + v;
 }}
 </script>
 </body>
@@ -613,12 +841,12 @@ def main():
     salaries = list(range(3000, 15001, 100))
     all_metrics = [calc_salary_metrics(s) for s in salaries]
 
-    sitemap_urls = [f"{SITE_BASE_URL}/", f"{SITE_BASE_URL}/year-end.html"]
+    sitemap_urls = [f"{SITE_BASE_URL}/", f"{SITE_BASE_URL}/year-end"]
     for m in all_metrics:
         s = m["salary"]
         with open(f"dist/salary/{s}.html", "w", encoding="utf-8") as f:
             f.write(render_detail_html(m))
-        sitemap_urls.append(f"{SITE_BASE_URL}/salary/{s}.html")
+        sitemap_urls.append(f"{SITE_BASE_URL}/salary/{s}")
 
     with open("dist/index.html", "w", encoding="utf-8") as f:
         f.write(render_index_html(all_metrics))
@@ -628,6 +856,8 @@ def main():
     shutil.copyfile("tax_calc.js", "dist/tax_calc.js")
     shutil.copyfile("pdf_parse.js", "dist/pdf_parse.js")
     shutil.copyfile("result_card.js", "dist/result_card.js")
+    if os.path.exists("og-image.png"):
+        shutil.copyfile("og-image.png", "dist/og-image.png")
 
     sitemap_xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     for u in sitemap_urls:

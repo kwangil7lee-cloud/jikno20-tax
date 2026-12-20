@@ -6,6 +6,23 @@
 <meta name="naver-site-verification" content="c6daf7483255ba1e843bf6e4ba5913f22dae768d" />
 <title>직장인 연봉별(3,000만~1.5억) 실수령액 &amp; 연말정산 절세 계산기 (2026)</title>
 <meta name="description" content="연봉 3,000만원부터 1억 5,000만원까지 100만원 단위 121개 구간별 예상 월 실수령액과 연금저축·IRP·ISA 최대 환급금을 1초 만에 조회하세요.">
+<link rel="canonical" href="https://jikno20-tax.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="직노20퍼센트 절세 레이더">
+<meta property="og:title" content="직장인 연봉별 실수령액 &amp; 연말정산 절세 계산기 | 직노20퍼센트">
+<meta property="og:description" content="연봉 3,000만~1억 5,000만원 121개 구간별 예상 월 실수령액과 연금저축·IRP·ISA 최대 환급금을 바로 확인하세요.">
+<meta property="og:url" content="https://jikno20-tax.pages.dev/">
+<meta property="og:image" content="https://jikno20-tax.pages.dev/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="직장인 연봉별 실수령액 &amp; 연말정산 절세 계산기 | 직노20퍼센트">
+<meta name="twitter:description" content="연봉 3,000만~1억 5,000만원 121개 구간별 예상 월 실수령액과 연금저축·IRP·ISA 최대 환급금을 바로 확인하세요.">
+<meta name="twitter:image" content="https://jikno20-tax.pages.dev/og-image.png">
+<meta name="theme-color" content="#0F172A">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"직노20퍼센트 절세 레이더","url":"https://jikno20-tax.pages.dev/","inLanguage":"ko-KR","description":"연봉별 실수령액과 연금저축·IRP·ISA 절세, 2026년 귀속 연말정산 환급액을 계산하는 무료 도구입니다."}
+</script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif; background: #F1F5F9; color: #0F172A; line-height: 1.5; }
@@ -28,508 +45,510 @@
   .c-sub strong { color: #E11D48; }
   .card.hidden { display: none; }
   .list-note { text-align: center; color: #64748B; font-size: 13px; font-weight: 700; margin-bottom: 14px; }
+  .basis-note { text-align: center; color: #94A3B8; font-size: 12px; line-height: 1.7; margin-top: 20px; }
   .no-result { display: none; text-align: center; color: #64748B; font-size: 14px; font-weight: 700; padding: 28px 0; }
 </style>
 </head>
 <body>
 <div class="header">
   <div class="brand">직노20퍼센트 절세 레이더</div>
-  <h1>💰 직장인 연봉별 실수령 · 절세 시뮬레이터</h1>
+  <h1>직장인 연봉별 실수령 · 절세 시뮬레이터</h1>
   <p>2026.12.20 세법 기준 · 연봉 3,000만~1억 5,000만원 121개 구간 정밀 분석</p>
   <div class="jump-box">
     <input type="number" id="salInput" placeholder="내 연봉 검색 (예: 6500)" min="3000" max="15000" step="100" inputmode="numeric" oninput="filterCards()">
     <button onclick="goSal()">바로 조회</button>
   </div>
-  <a class="cta-year" href="/year-end.html">🧮 2026년 귀속 연말정산 환급 계산기 →</a>
+  <a class="cta-year" href="/year-end">2026년 귀속 연말정산 환급 계산기 →</a>
 </div>
 <div class="wrap">
   <p class="list-note" id="listNote">대표 연봉만 먼저 보여드려요. 위에서 연봉을 검색하면 전체 121개 구간이 나와요.</p>
-  <div class="grid" id="salaryGrid"><a href="/salary/3000.html" class="card featured" data-salary="3000">
+  <div class="grid" id="salaryGrid"><a href="/salary/3000" class="card featured" data-salary="3000">
           <div class="c-top">총급여 3,000만원 · 공제율 16.5%</div>
-          <div class="c-nm">월 실수령 약 221만원</div>
+          <div class="c-nm">월 실수령 약 222만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>148.5만원</strong></div>
-        </a><a href="/salary/3100.html" class="card" data-salary="3100">
+        </a><a href="/salary/3100" class="card" data-salary="3100">
           <div class="c-top">총급여 3,100만원 · 공제율 16.5%</div>
-          <div class="c-nm">월 실수령 약 221만원</div>
+          <div class="c-nm">월 실수령 약 229만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>148.5만원</strong></div>
-        </a><a href="/salary/3200.html" class="card" data-salary="3200">
+        </a><a href="/salary/3200" class="card" data-salary="3200">
           <div class="c-top">총급여 3,200만원 · 공제율 16.5%</div>
-          <div class="c-nm">월 실수령 약 228만원</div>
+          <div class="c-nm">월 실수령 약 236만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>148.5만원</strong></div>
-        </a><a href="/salary/3300.html" class="card" data-salary="3300">
+        </a><a href="/salary/3300" class="card" data-salary="3300">
           <div class="c-top">총급여 3,300만원 · 공제율 16.5%</div>
-          <div class="c-nm">월 실수령 약 235만원</div>
+          <div class="c-nm">월 실수령 약 243만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>148.5만원</strong></div>
-        </a><a href="/salary/3400.html" class="card" data-salary="3400">
+        </a><a href="/salary/3400" class="card" data-salary="3400">
           <div class="c-top">총급여 3,400만원 · 공제율 16.5%</div>
-          <div class="c-nm">월 실수령 약 242만원</div>
-          <div class="c-sub">연금·IRP 최대 환급 <strong>148.5만원</strong></div>
-        </a><a href="/salary/3500.html" class="card" data-salary="3500">
-          <div class="c-top">총급여 3,500만원 · 공제율 16.5%</div>
           <div class="c-nm">월 실수령 약 249만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>148.5만원</strong></div>
-        </a><a href="/salary/3600.html" class="card" data-salary="3600">
-          <div class="c-top">총급여 3,600만원 · 공제율 16.5%</div>
+        </a><a href="/salary/3500" class="card" data-salary="3500">
+          <div class="c-top">총급여 3,500만원 · 공제율 16.5%</div>
           <div class="c-nm">월 실수령 약 256만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>148.5만원</strong></div>
-        </a><a href="/salary/3700.html" class="card" data-salary="3700">
+        </a><a href="/salary/3600" class="card" data-salary="3600">
+          <div class="c-top">총급여 3,600만원 · 공제율 16.5%</div>
+          <div class="c-nm">월 실수령 약 262만원</div>
+          <div class="c-sub">연금·IRP 최대 환급 <strong>148.5만원</strong></div>
+        </a><a href="/salary/3700" class="card" data-salary="3700">
           <div class="c-top">총급여 3,700만원 · 공제율 16.5%</div>
-          <div class="c-nm">월 실수령 약 264만원</div>
+          <div class="c-nm">월 실수령 약 269만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>148.5만원</strong></div>
-        </a><a href="/salary/3800.html" class="card" data-salary="3800">
+        </a><a href="/salary/3800" class="card" data-salary="3800">
           <div class="c-top">총급여 3,800만원 · 공제율 16.5%</div>
-          <div class="c-nm">월 실수령 약 271만원</div>
+          <div class="c-nm">월 실수령 약 275만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>148.5만원</strong></div>
-        </a><a href="/salary/3900.html" class="card" data-salary="3900">
+        </a><a href="/salary/3900" class="card" data-salary="3900">
           <div class="c-top">총급여 3,900만원 · 공제율 16.5%</div>
-          <div class="c-nm">월 실수령 약 278만원</div>
+          <div class="c-nm">월 실수령 약 281만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>148.5만원</strong></div>
-        </a><a href="/salary/4000.html" class="card featured" data-salary="4000">
+        </a><a href="/salary/4000" class="card featured" data-salary="4000">
           <div class="c-top">총급여 4,000만원 · 공제율 16.5%</div>
-          <div class="c-nm">월 실수령 약 285만원</div>
+          <div class="c-nm">월 실수령 약 288만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>148.5만원</strong></div>
-        </a><a href="/salary/4100.html" class="card" data-salary="4100">
+        </a><a href="/salary/4100" class="card" data-salary="4100">
           <div class="c-top">총급여 4,100만원 · 공제율 16.5%</div>
-          <div class="c-nm">월 실수령 약 292만원</div>
+          <div class="c-nm">월 실수령 약 294만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>148.5만원</strong></div>
-        </a><a href="/salary/4200.html" class="card" data-salary="4200">
+        </a><a href="/salary/4200" class="card" data-salary="4200">
           <div class="c-top">총급여 4,200만원 · 공제율 16.5%</div>
-          <div class="c-nm">월 실수령 약 299만원</div>
+          <div class="c-nm">월 실수령 약 301만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>148.5만원</strong></div>
-        </a><a href="/salary/4300.html" class="card" data-salary="4300">
+        </a><a href="/salary/4300" class="card" data-salary="4300">
           <div class="c-top">총급여 4,300만원 · 공제율 16.5%</div>
-          <div class="c-nm">월 실수령 약 306만원</div>
+          <div class="c-nm">월 실수령 약 307만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>148.5만원</strong></div>
-        </a><a href="/salary/4400.html" class="card" data-salary="4400">
+        </a><a href="/salary/4400" class="card" data-salary="4400">
           <div class="c-top">총급여 4,400만원 · 공제율 16.5%</div>
           <div class="c-nm">월 실수령 약 314만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>148.5만원</strong></div>
-        </a><a href="/salary/4500.html" class="card" data-salary="4500">
+        </a><a href="/salary/4500" class="card" data-salary="4500">
           <div class="c-top">총급여 4,500만원 · 공제율 16.5%</div>
-          <div class="c-nm">월 실수령 약 321만원</div>
+          <div class="c-nm">월 실수령 약 320만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>148.5만원</strong></div>
-        </a><a href="/salary/4600.html" class="card" data-salary="4600">
+        </a><a href="/salary/4600" class="card" data-salary="4600">
           <div class="c-top">총급여 4,600만원 · 공제율 16.5%</div>
-          <div class="c-nm">월 실수령 약 328만원</div>
+          <div class="c-nm">월 실수령 약 326만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>148.5만원</strong></div>
-        </a><a href="/salary/4700.html" class="card" data-salary="4700">
+        </a><a href="/salary/4700" class="card" data-salary="4700">
           <div class="c-top">총급여 4,700만원 · 공제율 16.5%</div>
-          <div class="c-nm">월 실수령 약 335만원</div>
+          <div class="c-nm">월 실수령 약 333만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>148.5만원</strong></div>
-        </a><a href="/salary/4800.html" class="card" data-salary="4800">
+        </a><a href="/salary/4800" class="card" data-salary="4800">
           <div class="c-top">총급여 4,800만원 · 공제율 16.5%</div>
-          <div class="c-nm">월 실수령 약 342만원</div>
+          <div class="c-nm">월 실수령 약 339만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>148.5만원</strong></div>
-        </a><a href="/salary/4900.html" class="card" data-salary="4900">
+        </a><a href="/salary/4900" class="card" data-salary="4900">
           <div class="c-top">총급여 4,900만원 · 공제율 16.5%</div>
-          <div class="c-nm">월 실수령 약 349만원</div>
+          <div class="c-nm">월 실수령 약 345만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>148.5만원</strong></div>
-        </a><a href="/salary/5000.html" class="card featured" data-salary="5000">
+        </a><a href="/salary/5000" class="card featured" data-salary="5000">
           <div class="c-top">총급여 5,000만원 · 공제율 16.5%</div>
-          <div class="c-nm">월 실수령 약 356만원</div>
+          <div class="c-nm">월 실수령 약 352만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>148.5만원</strong></div>
-        </a><a href="/salary/5100.html" class="card" data-salary="5100">
+        </a><a href="/salary/5100" class="card" data-salary="5100">
           <div class="c-top">총급여 5,100만원 · 공제율 16.5%</div>
-          <div class="c-nm">월 실수령 약 346만원</div>
+          <div class="c-nm">월 실수령 약 358만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>148.5만원</strong></div>
-        </a><a href="/salary/5200.html" class="card" data-salary="5200">
+        </a><a href="/salary/5200" class="card" data-salary="5200">
           <div class="c-top">총급여 5,200만원 · 공제율 16.5%</div>
-          <div class="c-nm">월 실수령 약 353만원</div>
+          <div class="c-nm">월 실수령 약 365만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>148.5만원</strong></div>
-        </a><a href="/salary/5300.html" class="card" data-salary="5300">
+        </a><a href="/salary/5300" class="card" data-salary="5300">
           <div class="c-top">총급여 5,300만원 · 공제율 16.5%</div>
-          <div class="c-nm">월 실수령 약 360만원</div>
+          <div class="c-nm">월 실수령 약 371만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>148.5만원</strong></div>
-        </a><a href="/salary/5400.html" class="card" data-salary="5400">
+        </a><a href="/salary/5400" class="card" data-salary="5400">
           <div class="c-top">총급여 5,400만원 · 공제율 16.5%</div>
-          <div class="c-nm">월 실수령 약 367만원</div>
+          <div class="c-nm">월 실수령 약 377만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>148.5만원</strong></div>
-        </a><a href="/salary/5500.html" class="card" data-salary="5500">
+        </a><a href="/salary/5500" class="card" data-salary="5500">
           <div class="c-top">총급여 5,500만원 · 공제율 16.5%</div>
-          <div class="c-nm">월 실수령 약 374만원</div>
+          <div class="c-nm">월 실수령 약 384만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>148.5만원</strong></div>
-        </a><a href="/salary/5600.html" class="card" data-salary="5600">
+        </a><a href="/salary/5600" class="card" data-salary="5600">
           <div class="c-top">총급여 5,600만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 380만원</div>
+          <div class="c-nm">월 실수령 약 390만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/5700.html" class="card" data-salary="5700">
+        </a><a href="/salary/5700" class="card" data-salary="5700">
           <div class="c-top">총급여 5,700만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 387만원</div>
+          <div class="c-nm">월 실수령 약 396만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/5800.html" class="card" data-salary="5800">
+        </a><a href="/salary/5800" class="card" data-salary="5800">
           <div class="c-top">총급여 5,800만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 394만원</div>
+          <div class="c-nm">월 실수령 약 403만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/5900.html" class="card" data-salary="5900">
+        </a><a href="/salary/5900" class="card" data-salary="5900">
           <div class="c-top">총급여 5,900만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 401만원</div>
+          <div class="c-nm">월 실수령 약 409만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/6000.html" class="card featured" data-salary="6000">
+        </a><a href="/salary/6000" class="card featured" data-salary="6000">
           <div class="c-top">총급여 6,000만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 408만원</div>
+          <div class="c-nm">월 실수령 약 415만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/6100.html" class="card" data-salary="6100">
+        </a><a href="/salary/6100" class="card" data-salary="6100">
           <div class="c-top">총급여 6,100만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 414만원</div>
+          <div class="c-nm">월 실수령 약 422만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/6200.html" class="card" data-salary="6200">
+        </a><a href="/salary/6200" class="card" data-salary="6200">
           <div class="c-top">총급여 6,200만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 421만원</div>
-          <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/6300.html" class="card" data-salary="6300">
-          <div class="c-top">총급여 6,300만원 · 공제율 13.2%</div>
           <div class="c-nm">월 실수령 약 428만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/6400.html" class="card" data-salary="6400">
+        </a><a href="/salary/6300" class="card" data-salary="6300">
+          <div class="c-top">총급여 6,300만원 · 공제율 13.2%</div>
+          <div class="c-nm">월 실수령 약 434만원</div>
+          <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
+        </a><a href="/salary/6400" class="card" data-salary="6400">
           <div class="c-top">총급여 6,400만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 435만원</div>
+          <div class="c-nm">월 실수령 약 441만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/6500.html" class="card" data-salary="6500">
+        </a><a href="/salary/6500" class="card" data-salary="6500">
           <div class="c-top">총급여 6,500만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 442만원</div>
+          <div class="c-nm">월 실수령 약 447만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/6600.html" class="card" data-salary="6600">
+        </a><a href="/salary/6600" class="card" data-salary="6600">
           <div class="c-top">총급여 6,600만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 448만원</div>
+          <div class="c-nm">월 실수령 약 453만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/6700.html" class="card" data-salary="6700">
+        </a><a href="/salary/6700" class="card" data-salary="6700">
           <div class="c-top">총급여 6,700만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 455만원</div>
+          <div class="c-nm">월 실수령 약 460만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/6800.html" class="card" data-salary="6800">
+        </a><a href="/salary/6800" class="card" data-salary="6800">
           <div class="c-top">총급여 6,800만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 462만원</div>
+          <div class="c-nm">월 실수령 약 466만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/6900.html" class="card" data-salary="6900">
+        </a><a href="/salary/6900" class="card" data-salary="6900">
           <div class="c-top">총급여 6,900만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 469만원</div>
+          <div class="c-nm">월 실수령 약 472만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/7000.html" class="card featured" data-salary="7000">
+        </a><a href="/salary/7000" class="card featured" data-salary="7000">
           <div class="c-top">총급여 7,000만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 475만원</div>
+          <div class="c-nm">월 실수령 약 479만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/7100.html" class="card" data-salary="7100">
+        </a><a href="/salary/7100" class="card" data-salary="7100">
           <div class="c-top">총급여 7,100만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 482만원</div>
+          <div class="c-nm">월 실수령 약 484만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/7200.html" class="card" data-salary="7200">
+        </a><a href="/salary/7200" class="card" data-salary="7200">
           <div class="c-top">총급여 7,200만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 489만원</div>
+          <div class="c-nm">월 실수령 약 490만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/7300.html" class="card" data-salary="7300">
+        </a><a href="/salary/7300" class="card" data-salary="7300">
           <div class="c-top">총급여 7,300만원 · 공제율 13.2%</div>
           <div class="c-nm">월 실수령 약 496만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/7400.html" class="card" data-salary="7400">
+        </a><a href="/salary/7400" class="card" data-salary="7400">
           <div class="c-top">총급여 7,400만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 503만원</div>
+          <div class="c-nm">월 실수령 약 501만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/7500.html" class="card" data-salary="7500">
+        </a><a href="/salary/7500" class="card" data-salary="7500">
           <div class="c-top">총급여 7,500만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 509만원</div>
+          <div class="c-nm">월 실수령 약 507만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/7600.html" class="card" data-salary="7600">
+        </a><a href="/salary/7600" class="card" data-salary="7600">
           <div class="c-top">총급여 7,600만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 516만원</div>
+          <div class="c-nm">월 실수령 약 513만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/7700.html" class="card" data-salary="7700">
+        </a><a href="/salary/7700" class="card" data-salary="7700">
           <div class="c-top">총급여 7,700만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 523만원</div>
+          <div class="c-nm">월 실수령 약 518만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/7800.html" class="card" data-salary="7800">
+        </a><a href="/salary/7800" class="card" data-salary="7800">
           <div class="c-top">총급여 7,800만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 530만원</div>
+          <div class="c-nm">월 실수령 약 524만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/7900.html" class="card" data-salary="7900">
+        </a><a href="/salary/7900" class="card" data-salary="7900">
           <div class="c-top">총급여 7,900만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 536만원</div>
-          <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/8000.html" class="card featured" data-salary="8000">
-          <div class="c-top">총급여 8,000만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 543만원</div>
-          <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/8100.html" class="card" data-salary="8100">
-          <div class="c-top">총급여 8,100만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 523만원</div>
-          <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/8200.html" class="card" data-salary="8200">
-          <div class="c-top">총급여 8,200만원 · 공제율 13.2%</div>
           <div class="c-nm">월 실수령 약 530만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/8300.html" class="card" data-salary="8300">
-          <div class="c-top">총급여 8,300만원 · 공제율 13.2%</div>
+        </a><a href="/salary/8000" class="card featured" data-salary="8000">
+          <div class="c-top">총급여 8,000만원 · 공제율 13.2%</div>
           <div class="c-nm">월 실수령 약 536만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/8400.html" class="card" data-salary="8400">
-          <div class="c-top">총급여 8,400만원 · 공제율 13.2%</div>
+        </a><a href="/salary/8100" class="card" data-salary="8100">
+          <div class="c-top">총급여 8,100만원 · 공제율 13.2%</div>
           <div class="c-nm">월 실수령 약 542만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/8500.html" class="card" data-salary="8500">
+        </a><a href="/salary/8200" class="card" data-salary="8200">
+          <div class="c-top">총급여 8,200만원 · 공제율 13.2%</div>
+          <div class="c-nm">월 실수령 약 548만원</div>
+          <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
+        </a><a href="/salary/8300" class="card" data-salary="8300">
+          <div class="c-top">총급여 8,300만원 · 공제율 13.2%</div>
+          <div class="c-nm">월 실수령 약 554만원</div>
+          <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
+        </a><a href="/salary/8400" class="card" data-salary="8400">
+          <div class="c-top">총급여 8,400만원 · 공제율 13.2%</div>
+          <div class="c-nm">월 실수령 약 560만원</div>
+          <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
+        </a><a href="/salary/8500" class="card" data-salary="8500">
           <div class="c-top">총급여 8,500만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 549만원</div>
+          <div class="c-nm">월 실수령 약 565만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/8600.html" class="card" data-salary="8600">
+        </a><a href="/salary/8600" class="card" data-salary="8600">
           <div class="c-top">총급여 8,600만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 555만원</div>
+          <div class="c-nm">월 실수령 약 571만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/8700.html" class="card" data-salary="8700">
+        </a><a href="/salary/8700" class="card" data-salary="8700">
           <div class="c-top">총급여 8,700만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 562만원</div>
+          <div class="c-nm">월 실수령 약 577만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/8800.html" class="card" data-salary="8800">
+        </a><a href="/salary/8800" class="card" data-salary="8800">
           <div class="c-top">총급여 8,800만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 568만원</div>
+          <div class="c-nm">월 실수령 약 583만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/8900.html" class="card" data-salary="8900">
+        </a><a href="/salary/8900" class="card" data-salary="8900">
           <div class="c-top">총급여 8,900만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 575만원</div>
+          <div class="c-nm">월 실수령 약 589만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/9000.html" class="card" data-salary="9000">
+        </a><a href="/salary/9000" class="card" data-salary="9000">
           <div class="c-top">총급여 9,000만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 581만원</div>
+          <div class="c-nm">월 실수령 약 595만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/9100.html" class="card" data-salary="9100">
+        </a><a href="/salary/9100" class="card" data-salary="9100">
           <div class="c-top">총급여 9,100만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 588만원</div>
-          <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/9200.html" class="card" data-salary="9200">
-          <div class="c-top">총급여 9,200만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 594만원</div>
-          <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/9300.html" class="card" data-salary="9300">
-          <div class="c-top">총급여 9,300만원 · 공제율 13.2%</div>
           <div class="c-nm">월 실수령 약 601만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/9400.html" class="card" data-salary="9400">
-          <div class="c-top">총급여 9,400만원 · 공제율 13.2%</div>
+        </a><a href="/salary/9200" class="card" data-salary="9200">
+          <div class="c-top">총급여 9,200만원 · 공제율 13.2%</div>
           <div class="c-nm">월 실수령 약 607만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/9500.html" class="card" data-salary="9500">
+        </a><a href="/salary/9300" class="card" data-salary="9300">
+          <div class="c-top">총급여 9,300만원 · 공제율 13.2%</div>
+          <div class="c-nm">월 실수령 약 613만원</div>
+          <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
+        </a><a href="/salary/9400" class="card" data-salary="9400">
+          <div class="c-top">총급여 9,400만원 · 공제율 13.2%</div>
+          <div class="c-nm">월 실수령 약 619만원</div>
+          <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
+        </a><a href="/salary/9500" class="card" data-salary="9500">
           <div class="c-top">총급여 9,500만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 614만원</div>
+          <div class="c-nm">월 실수령 약 625만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/9600.html" class="card" data-salary="9600">
+        </a><a href="/salary/9600" class="card" data-salary="9600">
           <div class="c-top">총급여 9,600만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 620만원</div>
+          <div class="c-nm">월 실수령 약 631만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/9700.html" class="card" data-salary="9700">
+        </a><a href="/salary/9700" class="card" data-salary="9700">
           <div class="c-top">총급여 9,700만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 626만원</div>
+          <div class="c-nm">월 실수령 약 637만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/9800.html" class="card" data-salary="9800">
+        </a><a href="/salary/9800" class="card" data-salary="9800">
           <div class="c-top">총급여 9,800만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 633만원</div>
+          <div class="c-nm">월 실수령 약 643만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/9900.html" class="card" data-salary="9900">
+        </a><a href="/salary/9900" class="card" data-salary="9900">
           <div class="c-top">총급여 9,900만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 639만원</div>
+          <div class="c-nm">월 실수령 약 649만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/10000.html" class="card featured" data-salary="10000">
+        </a><a href="/salary/10000" class="card featured" data-salary="10000">
           <div class="c-top">총급여 10,000만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 646만원</div>
+          <div class="c-nm">월 실수령 약 655만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/10100.html" class="card" data-salary="10100">
+        </a><a href="/salary/10100" class="card" data-salary="10100">
           <div class="c-top">총급여 10,100만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 652만원</div>
+          <div class="c-nm">월 실수령 약 660만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/10200.html" class="card" data-salary="10200">
+        </a><a href="/salary/10200" class="card" data-salary="10200">
           <div class="c-top">총급여 10,200만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 659만원</div>
+          <div class="c-nm">월 실수령 약 666만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/10300.html" class="card" data-salary="10300">
+        </a><a href="/salary/10300" class="card" data-salary="10300">
           <div class="c-top">총급여 10,300만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 665만원</div>
-          <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/10400.html" class="card" data-salary="10400">
-          <div class="c-top">총급여 10,400만원 · 공제율 13.2%</div>
           <div class="c-nm">월 실수령 약 672만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/10500.html" class="card" data-salary="10500">
-          <div class="c-top">총급여 10,500만원 · 공제율 13.2%</div>
+        </a><a href="/salary/10400" class="card" data-salary="10400">
+          <div class="c-top">총급여 10,400만원 · 공제율 13.2%</div>
           <div class="c-nm">월 실수령 약 678만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/10600.html" class="card" data-salary="10600">
+        </a><a href="/salary/10500" class="card" data-salary="10500">
+          <div class="c-top">총급여 10,500만원 · 공제율 13.2%</div>
+          <div class="c-nm">월 실수령 약 684만원</div>
+          <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
+        </a><a href="/salary/10600" class="card" data-salary="10600">
           <div class="c-top">총급여 10,600만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 685만원</div>
+          <div class="c-nm">월 실수령 약 690만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/10700.html" class="card" data-salary="10700">
+        </a><a href="/salary/10700" class="card" data-salary="10700">
           <div class="c-top">총급여 10,700만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 691만원</div>
+          <div class="c-nm">월 실수령 약 696만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/10800.html" class="card" data-salary="10800">
+        </a><a href="/salary/10800" class="card" data-salary="10800">
           <div class="c-top">총급여 10,800만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 698만원</div>
+          <div class="c-nm">월 실수령 약 702만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/10900.html" class="card" data-salary="10900">
+        </a><a href="/salary/10900" class="card" data-salary="10900">
           <div class="c-top">총급여 10,900만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 704만원</div>
+          <div class="c-nm">월 실수령 약 707만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/11000.html" class="card" data-salary="11000">
+        </a><a href="/salary/11000" class="card" data-salary="11000">
           <div class="c-top">총급여 11,000만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 710만원</div>
+          <div class="c-nm">월 실수령 약 713만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/11100.html" class="card" data-salary="11100">
+        </a><a href="/salary/11100" class="card" data-salary="11100">
           <div class="c-top">총급여 11,100만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 680만원</div>
+          <div class="c-nm">월 실수령 약 719만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/11200.html" class="card" data-salary="11200">
+        </a><a href="/salary/11200" class="card" data-salary="11200">
           <div class="c-top">총급여 11,200만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 686만원</div>
+          <div class="c-nm">월 실수령 약 725만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/11300.html" class="card" data-salary="11300">
+        </a><a href="/salary/11300" class="card" data-salary="11300">
           <div class="c-top">총급여 11,300만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 692만원</div>
+          <div class="c-nm">월 실수령 약 731만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/11400.html" class="card" data-salary="11400">
+        </a><a href="/salary/11400" class="card" data-salary="11400">
           <div class="c-top">총급여 11,400만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 698만원</div>
+          <div class="c-nm">월 실수령 약 737만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/11500.html" class="card" data-salary="11500">
+        </a><a href="/salary/11500" class="card" data-salary="11500">
           <div class="c-top">총급여 11,500만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 704만원</div>
+          <div class="c-nm">월 실수령 약 742만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/11600.html" class="card" data-salary="11600">
+        </a><a href="/salary/11600" class="card" data-salary="11600">
           <div class="c-top">총급여 11,600만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 710만원</div>
-          <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/11700.html" class="card" data-salary="11700">
-          <div class="c-top">총급여 11,700만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 717만원</div>
-          <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/11800.html" class="card" data-salary="11800">
-          <div class="c-top">총급여 11,800만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 723만원</div>
-          <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/11900.html" class="card" data-salary="11900">
-          <div class="c-top">총급여 11,900만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 729만원</div>
-          <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/12000.html" class="card" data-salary="12000">
-          <div class="c-top">총급여 12,000만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 735만원</div>
-          <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/12100.html" class="card" data-salary="12100">
-          <div class="c-top">총급여 12,100만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 741만원</div>
-          <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/12200.html" class="card" data-salary="12200">
-          <div class="c-top">총급여 12,200만원 · 공제율 13.2%</div>
           <div class="c-nm">월 실수령 약 747만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/12300.html" class="card" data-salary="12300">
-          <div class="c-top">총급여 12,300만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 753만원</div>
+        </a><a href="/salary/11700" class="card" data-salary="11700">
+          <div class="c-top">총급여 11,700만원 · 공제율 13.2%</div>
+          <div class="c-nm">월 실수령 약 751만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/12400.html" class="card" data-salary="12400">
-          <div class="c-top">총급여 12,400만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 760만원</div>
+        </a><a href="/salary/11800" class="card" data-salary="11800">
+          <div class="c-top">총급여 11,800만원 · 공제율 13.2%</div>
+          <div class="c-nm">월 실수령 약 756만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/12500.html" class="card" data-salary="12500">
-          <div class="c-top">총급여 12,500만원 · 공제율 13.2%</div>
+        </a><a href="/salary/11900" class="card" data-salary="11900">
+          <div class="c-top">총급여 11,900만원 · 공제율 13.2%</div>
+          <div class="c-nm">월 실수령 약 761만원</div>
+          <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
+        </a><a href="/salary/12000" class="card" data-salary="12000">
+          <div class="c-top">총급여 12,000만원 · 공제율 13.2%</div>
           <div class="c-nm">월 실수령 약 766만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/12600.html" class="card" data-salary="12600">
-          <div class="c-top">총급여 12,600만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 772만원</div>
+        </a><a href="/salary/12100" class="card" data-salary="12100">
+          <div class="c-top">총급여 12,100만원 · 공제율 13.2%</div>
+          <div class="c-nm">월 실수령 약 768만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/12700.html" class="card" data-salary="12700">
-          <div class="c-top">총급여 12,700만원 · 공제율 13.2%</div>
+        </a><a href="/salary/12200" class="card" data-salary="12200">
+          <div class="c-top">총급여 12,200만원 · 공제율 13.2%</div>
+          <div class="c-nm">월 실수령 약 773만원</div>
+          <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
+        </a><a href="/salary/12300" class="card" data-salary="12300">
+          <div class="c-top">총급여 12,300만원 · 공제율 13.2%</div>
           <div class="c-nm">월 실수령 약 778만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/12800.html" class="card" data-salary="12800">
+        </a><a href="/salary/12400" class="card" data-salary="12400">
+          <div class="c-top">총급여 12,400만원 · 공제율 13.2%</div>
+          <div class="c-nm">월 실수령 약 783만원</div>
+          <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
+        </a><a href="/salary/12500" class="card" data-salary="12500">
+          <div class="c-top">총급여 12,500만원 · 공제율 13.2%</div>
+          <div class="c-nm">월 실수령 약 788만원</div>
+          <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
+        </a><a href="/salary/12600" class="card" data-salary="12600">
+          <div class="c-top">총급여 12,600만원 · 공제율 13.2%</div>
+          <div class="c-nm">월 실수령 약 793만원</div>
+          <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
+        </a><a href="/salary/12700" class="card" data-salary="12700">
+          <div class="c-top">총급여 12,700만원 · 공제율 13.2%</div>
+          <div class="c-nm">월 실수령 약 798만원</div>
+          <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
+        </a><a href="/salary/12800" class="card" data-salary="12800">
           <div class="c-top">총급여 12,800만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 784만원</div>
+          <div class="c-nm">월 실수령 약 803만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/12900.html" class="card" data-salary="12900">
+        </a><a href="/salary/12900" class="card" data-salary="12900">
           <div class="c-top">총급여 12,900만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 790만원</div>
-          <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/13000.html" class="card" data-salary="13000">
-          <div class="c-top">총급여 13,000만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 796만원</div>
-          <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/13100.html" class="card" data-salary="13100">
-          <div class="c-top">총급여 13,100만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 802만원</div>
-          <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/13200.html" class="card" data-salary="13200">
-          <div class="c-top">총급여 13,200만원 · 공제율 13.2%</div>
           <div class="c-nm">월 실수령 약 808만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/13300.html" class="card" data-salary="13300">
+        </a><a href="/salary/13000" class="card" data-salary="13000">
+          <div class="c-top">총급여 13,000만원 · 공제율 13.2%</div>
+          <div class="c-nm">월 실수령 약 813만원</div>
+          <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
+        </a><a href="/salary/13100" class="card" data-salary="13100">
+          <div class="c-top">총급여 13,100만원 · 공제율 13.2%</div>
+          <div class="c-nm">월 실수령 약 818만원</div>
+          <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
+        </a><a href="/salary/13200" class="card" data-salary="13200">
+          <div class="c-top">총급여 13,200만원 · 공제율 13.2%</div>
+          <div class="c-nm">월 실수령 약 823만원</div>
+          <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
+        </a><a href="/salary/13300" class="card" data-salary="13300">
           <div class="c-top">총급여 13,300만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 815만원</div>
+          <div class="c-nm">월 실수령 약 828만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/13400.html" class="card" data-salary="13400">
+        </a><a href="/salary/13400" class="card" data-salary="13400">
           <div class="c-top">총급여 13,400만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 821만원</div>
-          <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/13500.html" class="card" data-salary="13500">
-          <div class="c-top">총급여 13,500만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 827만원</div>
-          <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/13600.html" class="card" data-salary="13600">
-          <div class="c-top">총급여 13,600만원 · 공제율 13.2%</div>
           <div class="c-nm">월 실수령 약 833만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/13700.html" class="card" data-salary="13700">
+        </a><a href="/salary/13500" class="card" data-salary="13500">
+          <div class="c-top">총급여 13,500만원 · 공제율 13.2%</div>
+          <div class="c-nm">월 실수령 약 838만원</div>
+          <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
+        </a><a href="/salary/13600" class="card" data-salary="13600">
+          <div class="c-top">총급여 13,600만원 · 공제율 13.2%</div>
+          <div class="c-nm">월 실수령 약 842만원</div>
+          <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
+        </a><a href="/salary/13700" class="card" data-salary="13700">
           <div class="c-top">총급여 13,700만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 839만원</div>
+          <div class="c-nm">월 실수령 약 847만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/13800.html" class="card" data-salary="13800">
+        </a><a href="/salary/13800" class="card" data-salary="13800">
           <div class="c-top">총급여 13,800만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 845만원</div>
+          <div class="c-nm">월 실수령 약 852만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/13900.html" class="card" data-salary="13900">
+        </a><a href="/salary/13900" class="card" data-salary="13900">
           <div class="c-top">총급여 13,900만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 851만원</div>
+          <div class="c-nm">월 실수령 약 857만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/14000.html" class="card" data-salary="14000">
+        </a><a href="/salary/14000" class="card" data-salary="14000">
           <div class="c-top">총급여 14,000만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 858만원</div>
+          <div class="c-nm">월 실수령 약 862만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/14100.html" class="card" data-salary="14100">
+        </a><a href="/salary/14100" class="card" data-salary="14100">
           <div class="c-top">총급여 14,100만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 864만원</div>
+          <div class="c-nm">월 실수령 약 867만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/14200.html" class="card" data-salary="14200">
+        </a><a href="/salary/14200" class="card" data-salary="14200">
           <div class="c-top">총급여 14,200만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 870만원</div>
+          <div class="c-nm">월 실수령 약 872만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/14300.html" class="card" data-salary="14300">
+        </a><a href="/salary/14300" class="card" data-salary="14300">
           <div class="c-top">총급여 14,300만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 876만원</div>
+          <div class="c-nm">월 실수령 약 877만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/14400.html" class="card" data-salary="14400">
+        </a><a href="/salary/14400" class="card" data-salary="14400">
           <div class="c-top">총급여 14,400만원 · 공제율 13.2%</div>
           <div class="c-nm">월 실수령 약 882만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/14500.html" class="card" data-salary="14500">
+        </a><a href="/salary/14500" class="card" data-salary="14500">
           <div class="c-top">총급여 14,500만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 888만원</div>
+          <div class="c-nm">월 실수령 약 887만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/14600.html" class="card" data-salary="14600">
+        </a><a href="/salary/14600" class="card" data-salary="14600">
           <div class="c-top">총급여 14,600만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 894만원</div>
+          <div class="c-nm">월 실수령 약 892만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/14700.html" class="card" data-salary="14700">
+        </a><a href="/salary/14700" class="card" data-salary="14700">
           <div class="c-top">총급여 14,700만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 900만원</div>
+          <div class="c-nm">월 실수령 약 897만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/14800.html" class="card" data-salary="14800">
+        </a><a href="/salary/14800" class="card" data-salary="14800">
           <div class="c-top">총급여 14,800만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 906만원</div>
+          <div class="c-nm">월 실수령 약 902만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/14900.html" class="card" data-salary="14900">
+        </a><a href="/salary/14900" class="card" data-salary="14900">
           <div class="c-top">총급여 14,900만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 913만원</div>
+          <div class="c-nm">월 실수령 약 907만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
-        </a><a href="/salary/15000.html" class="card featured" data-salary="15000">
+        </a><a href="/salary/15000" class="card featured" data-salary="15000">
           <div class="c-top">총급여 15,000만원 · 공제율 13.2%</div>
-          <div class="c-nm">월 실수령 약 919만원</div>
+          <div class="c-nm">월 실수령 약 912만원</div>
           <div class="c-sub">연금·IRP 최대 환급 <strong>118.8만원</strong></div>
         </a></div>
   <p class="no-result" id="noResult">해당 연봉 구간이 없어요. 3,000만~1억 5,000만원 사이로 입력해 보세요.</p>
+  <p class="basis-note">월 실수령액은 본인 1인·부양가족 없음(표준세액공제 반영) 기준 추정이며, 비과세 식대 등은 총급여에 포함하지 않습니다. 4대보험은 2026년 근로자 요율(국민연금 4.75%·건강보험 3.595%·장기요양 13.14%·고용보험 0.9%)을 적용했습니다.</p>
 </div>
 <script>
 function filterCards() {
@@ -551,7 +570,7 @@ filterCards();
 function goSal() {
   let v = parseInt(document.getElementById("salInput").value, 10) || 6000;
   v = Math.min(15000, Math.max(3000, Math.round(v / 100) * 100));
-  location.href = "/salary/" + v + ".html";
+  location.href = "/salary/" + v;
 }
 </script>
 </body>

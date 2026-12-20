@@ -16,8 +16,17 @@ class IndexListTest(unittest.TestCase):
         self.html = render_index_html(fake_metrics())
 
     def test_all_121_links_stay_in_html_for_seo(self):
-        links = re.findall(r'href="/salary/\d+\.html"', self.html)
+        # Cloudflare Pages의 clean URL(/salary/5000)로 내부 링크를 유지한다
+        links = re.findall(r'href="/salary/\d+"', self.html)
         self.assertEqual(len(links), 121)
+        self.assertNotIn('.html"', self.html)
+
+    def test_og_and_canonical_meta(self):
+        self.assertIn('<link rel="canonical" href="https://jikno20-tax.pages.dev/">', self.html)
+        self.assertIn('property="og:title"', self.html)
+        self.assertIn('property="og:image" content="https://jikno20-tax.pages.dev/og-image.png"', self.html)
+        self.assertIn('name="twitter:card" content="summary_large_image"', self.html)
+        self.assertIn('href="/year-end"', self.html)
 
     def test_only_featured_marked(self):
         featured = re.findall(r'class="card featured" data-salary="(\d+)"', self.html)
