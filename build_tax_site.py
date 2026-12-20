@@ -152,7 +152,8 @@ def render_detail_html(m):
 <meta name="theme-color" content="#0F172A">
 <style>
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-  body {{ font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif; background: #F1F5F9; color: #0F172A; line-height: 1.5; }}
+  html {{ -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }}
+  body {{ font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif; background: #F1F5F9; color: #0F172A; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }}
   .topbar {{ background: #0F172A; color: #F8FAFC; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }}
   .topbar a {{ color: #F8FAFC; text-decoration: none; font-weight: 800; font-size: 16px; }}
   .topbar .brand {{ font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
@@ -165,9 +166,9 @@ def render_detail_html(m):
   h1 {{ font-size: 25px; font-weight: 900; letter-spacing: -0.5px; margin-bottom: 6px; }}
   .meta {{ font-size: 14px; color: #64748B; }}
   .meta-note {{ font-size: 12.5px; color: #94A3B8; margin-top: 4px; }}
-  .kpi-grid {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 20px; }}
-  @media (min-width: 640px) {{ .kpi-grid {{ grid-template-columns: repeat(4, 1fr); }} }}
-  .kpi {{ background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px; }}
+  .kpi-grid {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }}
+  @media (min-width: 640px) {{ .kpi-grid {{ grid-template-columns: repeat(4, minmax(0, 1fr)); }} }}
+  .kpi {{ min-width: 0; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px; }}
   .kpi-lbl {{ font-size: 12px; color: #64748B; font-weight: 700; }}
   .kpi-val {{ font-size: 20px; font-weight: 900; color: #0F172A; margin-top: 4px; }}
   .kpi-sub {{ font-size: 12px; color: #475569; margin-top: 2px; }}
@@ -175,10 +176,11 @@ def render_detail_html(m):
   .blue {{ color: #0284C7; }}
   .box {{ background: #FFFFFF; border-radius: 16px; padding: 24px; box-shadow: 0 2px 10px rgba(15,23,42,0.05); margin-bottom: 18px; }}
   h2 {{ font-size: 18px; font-weight: 800; margin-bottom: 14px; }}
-  .calc-grid {{ display: grid; grid-template-columns: 1fr; gap: 12px; }}
-  @media (min-width: 640px) {{ .calc-grid {{ grid-template-columns: repeat(3, 1fr); }} }}
+  .calc-grid {{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }}
+  @media (min-width: 640px) {{ .calc-grid {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }} }}
+  .field {{ min-width: 0; }}
   .field label {{ display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 4px; }}
-  .field input {{ width: 100%; padding: 10px 12px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 15px; font-weight: 700; }}
+  .field input {{ width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 15px; font-weight: 700; }}
   .calc-res {{ background: #0F172A; color: #F8FAFC; border-radius: 12px; padding: 16px; margin-top: 14px; display: flex; flex-wrap: wrap; justify-content: space-around; gap: 12px; text-align: center; }}
   .calc-res div {{ flex: 1 1 92px; min-width: 0; }}
   .calc-res div span {{ display: block; font-size: 12px; color: #94A3B8; word-break: keep-all; }}
@@ -187,10 +189,19 @@ def render_detail_html(m):
   .table-wrap table {{ min-width: 560px; }}
   @media (min-width: 640px) {{ .table-wrap table {{ min-width: 0; }} }}
   @media (max-width: 480px) {{
+    .wrap {{ padding: 0 12px 48px; }}
+    .hero {{ padding: 18px 14px; }}
+    .box {{ padding: 18px 14px; }}
+    h1 {{ font-size: 22px; }}
+    .kpi-grid {{ gap: 8px; }}
+    .kpi {{ padding: 12px 10px; }}
+    .kpi-val {{ font-size: 19px; }}
+    .calc-res {{ padding: 14px 10px; gap: 10px; }}
     .calc-res div span {{ font-size: 11px; }}
     .calc-res div strong {{ font-size: 18px; }}
     .topbar {{ padding: 12px 14px; }}
     .topbar a {{ font-size: 15px; }}
+    .cta-banner {{ padding: 20px 14px; }}
   }}
   table {{ width: 100%; border-collapse: collapse; font-size: 14px; }}
   th {{ background: #F8FAFC; text-align: left; padding: 10px; border-bottom: 2px solid #E2E8F0; color: #475569; }}
@@ -201,9 +212,9 @@ def render_detail_html(m):
   .cta-btns {{ display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }}
   .cta-btn {{ display: inline-block; background: #0284C7; color: #FFFFFF; font-weight: 800; font-size: 14px; padding: 11px 20px; border-radius: 10px; text-decoration: none; }}
   .cta-btn.gold {{ background: #FACC15; color: #0F172A; }}
-  .peer-grid {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }}
-  @media (min-width: 640px) {{ .peer-grid {{ grid-template-columns: repeat(3, 1fr); }} }}
-  .peer-card {{ display: block; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px; text-decoration: none; color: inherit; font-weight: 800; font-size: 14px; }}
+  .peer-grid {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }}
+  @media (min-width: 640px) {{ .peer-grid {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }} }}
+  .peer-card {{ display: block; min-width: 0; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px; text-decoration: none; color: inherit; font-weight: 800; font-size: 14px; }}
   .peer-card:hover {{ border-color: #0284C7; }}
   .peer-card span {{ font-size: 12px; color: #0284C7; font-weight: 700; }}
 </style>
@@ -397,7 +408,8 @@ __JSONLD__
 </script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif; background: #0B1220; color: #F8FAFC; line-height: 1.5; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif; background: #0B1220; color: #F8FAFC; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
   .topbar { background: #0F172A; border-bottom: 1px solid #1E293B; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
   .brand { color: #F8FAFC; text-decoration: none; font-weight: 900; font-size: 16px; }
   .brand em { color: #FACC15; font-style: normal; }
@@ -411,15 +423,16 @@ __JSONLD__
   .card h2 { font-size: 17px; font-weight: 900; margin-bottom: 6px; }
   .card h2 .num { color: #38BDF8; }
   .hint { color: #94A3B8; font-size: 13px; margin-bottom: 14px; line-height: 1.65; }
-  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-  @media (min-width: 640px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (min-width: 640px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .field { min-width: 0; }
   .field label { display: block; font-size: 12px; font-weight: 700; color: #CBD5E1; margin-bottom: 5px; min-height: 32px; }
-  .field input, .field select { width: 100%; padding: 12px; border: 1px solid #334155; border-radius: 12px; background: #0B1220; color: #F8FAFC; font-size: 16px; font-weight: 800; }
+  .field input, .field select { width: 100%; min-width: 0; max-width: 100%; padding: 12px; border: 1px solid #334155; border-radius: 12px; background: #0B1220; color: #F8FAFC; font-size: 16px; font-weight: 800; }
   .field input:focus, .field select:focus { outline: 2px solid #38BDF8; border-color: #38BDF8; }
   .group-title { grid-column: 1 / -1; color: #38BDF8; font-size: 12.5px; font-weight: 800; margin-top: 4px; }
   .result { background: linear-gradient(135deg, #0F172A, #12325B); border: 1px solid #2563EB; border-radius: 18px; padding: 22px; margin-bottom: 16px; text-align: center; }
   .result .lbl { color: #93C5FD; font-size: 13px; font-weight: 800; }
-  .result .big { font-size: 36px; font-weight: 900; color: #FACC15; margin: 6px 0; }
+  .result .big { font-size: 36px; font-weight: 900; color: #FACC15; margin: 6px 0; white-space: nowrap; }
   .result .row { display: flex; justify-content: space-around; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
   .result .row div span { display: block; color: #94A3B8; font-size: 12px; }
   .result .row div strong { font-size: 17px; }
@@ -456,8 +469,17 @@ __JSONLD__
   .faq dt:first-child { margin-top: 0; }
   .faq dd { color: #94A3B8; font-size: 13.5px; line-height: 1.75; margin-top: 4px; }
   @media (max-width: 420px) {
+    .wrap { padding: 18px 12px 56px; }
+    h1 { font-size: 24px; }
+    .card { padding: 16px 14px; border-radius: 16px; }
+    .grid { gap: 8px; }
+    .result { padding: 18px 14px; }
+    .result .big { font-size: 30px; }
+    .field input, .field select { padding: 11px 10px; font-size: 16px; }
+    .upload { padding: 16px 12px; }
     .upload label { font-size: 14px; padding: 12px 16px; }
     .share-row button { font-size: 13.5px; padding: 12px 8px; }
+    .links a { min-width: 0; flex: 1 1 100%; }
   }
 </style>
 </head>
@@ -785,28 +807,45 @@ def render_index_html(all_metrics):
 </script>
 <style>
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-  body {{ font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif; background: #F1F5F9; color: #0F172A; line-height: 1.5; }}
+  html {{ -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }}
+  body {{ font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif; background: #F1F5F9; color: #0F172A; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }}
   .header {{ background: #0F172A; color: #FFFFFF; padding: 36px 20px; text-align: center; }}
   .header h1 {{ font-size: 26px; font-weight: 900; margin-bottom: 8px; }}
   .header p {{ font-size: 14px; color: #94A3B8; margin-bottom: 20px; }}
   .brand {{ color: #FACC15; font-weight: 900; font-size: 13px; letter-spacing: 1px; margin-bottom: 10px; }}
-  .cta-year {{ display: block; max-width: 480px; margin: 18px auto 0; background: #FACC15; color: #0F172A; font-weight: 900; padding: 15px; border-radius: 12px; text-decoration: none; font-size: 16px; }}
+  .cta-year {{ display: block; max-width: 480px; margin: 18px auto 0; background: #FACC15; color: #0F172A; font-weight: 900; padding: 15px 10px; border-radius: 12px; text-decoration: none; font-size: 16px; }}
   .jump-box {{ max-width: 480px; margin: 0 auto; display: flex; gap: 8px; }}
-  .jump-box input {{ flex: 1; padding: 14px 16px; border-radius: 12px; border: none; font-size: 16px; font-weight: 800; }}
-  .jump-box button {{ background: #0284C7; color: #FFFFFF; border: none; border-radius: 12px; padding: 0 20px; font-weight: 800; font-size: 15px; cursor: pointer; }}
+  .jump-box input {{ flex: 1 1 0; min-width: 0; padding: 14px 12px; border-radius: 12px; border: none; font-size: 16px; font-weight: 800; }}
+  .jump-box button {{ flex: 0 0 auto; white-space: nowrap; background: #0284C7; color: #FFFFFF; border: none; border-radius: 12px; padding: 0 16px; font-weight: 800; font-size: 15px; cursor: pointer; }}
   .wrap {{ max-width: 960px; margin: 24px auto; padding: 0 16px 60px; }}
-  .grid {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }}
-  @media (min-width: 640px) {{ .grid {{ grid-template-columns: repeat(3, 1fr); }} }}
-  .card {{ display: block; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px; text-decoration: none; color: inherit; }}
+  .grid {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }}
+  @media (min-width: 640px) {{ .grid {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }} }}
+  .card {{ display: block; min-width: 0; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 14px; text-decoration: none; color: inherit; }}
   .card:hover {{ border-color: #0284C7; }}
   .c-top {{ font-size: 12px; color: #64748B; font-weight: 700; }}
   .c-nm {{ font-size: 16px; font-weight: 900; margin: 3px 0; }}
   .c-sub {{ font-size: 13px; color: #334155; }}
-  .c-sub strong {{ color: #E11D48; }}
+  .c-sub strong {{ color: #E11D48; white-space: nowrap; }}
   .card.hidden {{ display: none; }}
   .list-note {{ text-align: center; color: #64748B; font-size: 13px; font-weight: 700; margin-bottom: 14px; }}
   .basis-note {{ text-align: center; color: #94A3B8; font-size: 12px; line-height: 1.7; margin-top: 20px; }}
   .no-result {{ display: none; text-align: center; color: #64748B; font-size: 14px; font-weight: 700; padding: 28px 0; }}
+  @media (max-width: 480px) {{
+    .header {{ padding: 26px 14px; }}
+    .header h1 {{ font-size: 22px; }}
+    .header p {{ font-size: 13px; margin-bottom: 16px; }}
+    .cta-year {{ font-size: 15px; padding: 14px 8px; }}
+    .jump-box input {{ padding: 12px 10px; font-size: 15px; }}
+    .jump-box button {{ padding: 0 12px; font-size: 14px; }}
+    .wrap {{ padding: 0 12px 48px; }}
+    .grid {{ gap: 8px; }}
+    .card {{ padding: 12px 10px; }}
+    .c-top {{ font-size: 11.5px; }}
+    .c-nm {{ font-size: 15px; }}
+    .c-sub {{ font-size: 12.5px; }}
+    .list-note {{ font-size: 12.5px; }}
+    .basis-note {{ font-size: 11.5px; }}
+  }}
 </style>
 </head>
 <body>
