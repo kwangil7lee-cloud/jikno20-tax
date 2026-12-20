@@ -12,6 +12,8 @@
   .header { background: #0F172A; color: #FFFFFF; padding: 36px 20px; text-align: center; }
   .header h1 { font-size: 26px; font-weight: 900; margin-bottom: 8px; }
   .header p { font-size: 14px; color: #94A3B8; margin-bottom: 20px; }
+  .brand { color: #FACC15; font-weight: 900; font-size: 13px; letter-spacing: 1px; margin-bottom: 10px; }
+  .cta-year { display: block; max-width: 480px; margin: 18px auto 0; background: #FACC15; color: #0F172A; font-weight: 900; padding: 15px; border-radius: 12px; text-decoration: none; font-size: 16px; }
   .jump-box { max-width: 480px; margin: 0 auto; display: flex; gap: 8px; }
   .jump-box input { flex: 1; padding: 14px 16px; border-radius: 12px; border: none; font-size: 16px; font-weight: 800; }
   .jump-box button { background: #0284C7; color: #FFFFFF; border: none; border-radius: 12px; padding: 0 20px; font-weight: 800; font-size: 15px; cursor: pointer; }
@@ -28,12 +30,14 @@
 </head>
 <body>
 <div class="header">
+  <div class="brand">직노20퍼센트 절세 레이더</div>
   <h1>💰 직장인 연봉별 실수령 · 절세 시뮬레이터</h1>
-  <p>2026.12.04 세법 기준 · 연봉 3,000만~1억 5,000만원 121개 구간 정밀 분석</p>
+  <p>2026.12.20 세법 기준 · 연봉 3,000만~1억 5,000만원 121개 구간 정밀 분석</p>
   <div class="jump-box">
     <input type="number" id="salInput" placeholder="내 연봉 입력 (예: 6500)" min="3000" max="15000" step="100">
     <button onclick="goSal()">바로 조회</button>
   </div>
+  <a class="cta-year" href="/year-end.html">🧮 2026년 귀속 연말정산 환급 계산기 →</a>
 </div>
 <div class="wrap">
   <div class="grid"><a href="/salary/3000.html" class="card">

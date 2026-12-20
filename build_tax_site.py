@@ -1,4 +1,4 @@
-﻿import os
+import os
 import json
 import shutil
 from datetime import datetime, timezone, timedelta
@@ -226,6 +226,247 @@ calcTax();
 </body>
 </html>"""
 
+def render_year_end_html():
+    return """<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026년 귀속 연말정산 환급 계산기 | 직노20퍼센트 절세 레이더</title>
+<meta name="description" content="총급여와 카드·의료비·연금저축·IRP·월세 조건을 넣으면 2026년 귀속 연말정산 예상 환급액과 항목별 공제, 남은 한도를 바로 계산합니다.">
+<link rel="canonical" href="https://jikno20-tax.pages.dev/year-end.html">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif; background: #0B1220; color: #F8FAFC; line-height: 1.5; }
+  .topbar { background: #0F172A; border-bottom: 1px solid #1E293B; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
+  .brand { color: #F8FAFC; text-decoration: none; font-weight: 900; font-size: 16px; }
+  .brand em { color: #FACC15; font-style: normal; }
+  .btn-top { background: #0284C7; color: #fff; padding: 7px 12px; border-radius: 999px; font-size: 13px; font-weight: 800; text-decoration: none; white-space: nowrap; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 22px 16px 64px; }
+  .pill { display: inline-block; background: rgba(250,204,21,.14); color: #FACC15; border: 1px solid rgba(250,204,21,.4); font-weight: 800; font-size: 12px; padding: 5px 11px; border-radius: 999px; margin-bottom: 12px; }
+  h1 { font-size: 27px; font-weight: 900; letter-spacing: -.5px; line-height: 1.25; }
+  h1 .gold { color: #FACC15; }
+  .sub { color: #94A3B8; font-size: 14px; margin: 8px 0 20px; }
+  .card { background: #111C30; border: 1px solid #1E3A5F; border-radius: 18px; padding: 20px; margin-bottom: 16px; }
+  .card h2 { font-size: 17px; font-weight: 900; margin-bottom: 6px; }
+  .card h2 .num { color: #38BDF8; }
+  .hint { color: #94A3B8; font-size: 13px; margin-bottom: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  @media (min-width: 640px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  .field label { display: block; font-size: 12px; font-weight: 700; color: #CBD5E1; margin-bottom: 5px; min-height: 32px; }
+  .field input { width: 100%; padding: 12px; border: 1px solid #334155; border-radius: 12px; background: #0B1220; color: #F8FAFC; font-size: 16px; font-weight: 800; }
+  .field input:focus { outline: 2px solid #38BDF8; border-color: #38BDF8; }
+  .result { background: linear-gradient(135deg, #0F172A, #12325B); border: 1px solid #2563EB; border-radius: 18px; padding: 22px; margin-bottom: 16px; text-align: center; }
+  .result .lbl { color: #93C5FD; font-size: 13px; font-weight: 800; }
+  .result .big { font-size: 36px; font-weight: 900; color: #FACC15; margin: 6px 0; }
+  .result .row { display: flex; justify-content: space-around; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .result .row div span { display: block; color: #94A3B8; font-size: 12px; }
+  .result .row div strong { font-size: 17px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td { padding: 10px 4px; border-bottom: 1px solid #1E293B; color: #E2E8F0; }
+  td:last-child { text-align: right; font-weight: 800; white-space: nowrap; }
+  td .note { display: block; color: #64748B; font-size: 12px; font-weight: 400; }
+  .action { background: rgba(250,204,21,.08); border: 1px solid rgba(250,204,21,.35); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; }
+  .action strong { color: #FACC15; }
+  .action p { color: #CBD5E1; font-size: 13px; margin-top: 3px; }
+  .disclaimer { color: #64748B; font-size: 12.5px; line-height: 1.7; }
+  .disclaimer a { color: #38BDF8; }
+  .links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .links a { flex: 1; min-width: 200px; text-align: center; background: #0284C7; color: #fff; font-weight: 800; padding: 13px; border-radius: 12px; text-decoration: none; }
+  .links a.gold { background: #FACC15; color: #0F172A; }
+  .upload { border: 1.5px dashed #38BDF8; border-radius: 18px; padding: 20px; margin-bottom: 16px; background: rgba(56,189,248,.06); text-align: center; }
+  .upload label { display: inline-block; background: #0284C7; color: #fff; font-weight: 900; padding: 13px 22px; border-radius: 12px; cursor: pointer; font-size: 15px; }
+  .upload input { display: none; }
+  .upload .privacy { color: #FACC15; font-weight: 800; font-size: 13px; margin-top: 12px; }
+  .upload .desc { color: #94A3B8; font-size: 13px; margin-top: 6px; }
+  #pdfStatus { color: #E2E8F0; font-size: 13.5px; margin-top: 12px; text-align: left; line-height: 1.7; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="brand" href="/">직노<em>20퍼센트</em> 절세 레이더</a>
+  <a class="btn-top" href="https://t.me/jikno20_radar" target="_blank">📲 무료 리포트</a>
+</div>
+<div class="wrap">
+  <span class="pill">2026년 귀속 · 2027년 초 정산 기준</span>
+  <h1>연말정산, <span class="gold">얼마 돌려받을까?</span></h1>
+  <p class="sub">내 조건을 넣으면 예상 환급·추징과 항목별 공제, 남은 한도까지 바로 보여드립니다. 금액 단위는 만원입니다.</p>
+
+  <div class="upload">
+    <label for="pdfFile">📄 연말정산간소화 PDF 올려서 자동 채우기</label>
+    <input type="file" id="pdfFile" accept="application/pdf,.pdf">
+    <p class="privacy">🔒 PDF는 서버로 전송되지 않고 이 브라우저 안에서만 읽습니다. 개인정보가 밖으로 나가지 않습니다.</p>
+    <p class="desc">카드 사용액·의료비·보험료·연금저축/IRP 등 읽을 수 있는 항목만 채웁니다. 못 읽은 항목은 직접 입력해 주시고, 채워진 값도 한 번 확인해 주세요.</p>
+    <div id="pdfStatus"></div>
+  </div>
+
+  <div class="result">
+    <div class="lbl" id="refundLabel">예상 환급액 (지방소득세 포함)</div>
+    <div class="big" id="refundBig">-</div>
+    <div class="row">
+      <div><span>예상 결정세액</span><strong id="finalTax">-</strong></div>
+      <div><span>기납부세액 (추정)</span><strong id="prepaid">-</strong></div>
+      <div><span>과세표준</span><strong id="taxBase">-</strong></div>
+      <div><span>한계세율</span><strong id="marginal">-</strong></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">1.</span> 기본 조건</h2>
+    <p class="hint">총급여는 비과세(식대 등)를 뺀 연간 급여입니다. 부양가족은 본인을 뺀 기본공제 대상자 수입니다.</p>
+    <div class="grid">
+      <div class="field"><label>총급여 (만원)</label><input type="number" id="salary" value="6000" min="0" inputmode="numeric"></div>
+      <div class="field"><label>부양가족 수 (본인 제외)</label><input type="number" id="dependents" value="1" min="0" max="10" inputmode="numeric"></div>
+      <div class="field"><label>기본공제 대상 자녀 수</label><input type="number" id="children" value="1" min="0" max="10" inputmode="numeric"></div>
+      <div class="field"><label>그중 9세 이상 자녀 수</label><input type="number" id="children9" value="0" min="0" max="10" inputmode="numeric"></div>
+      <div class="field"><label>기납부 소득세 (만원, 비우면 추정)</label><input type="number" id="prepaidInput" placeholder="자동 추정" min="0" inputmode="numeric"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">2.</span> 카드 사용액 (연간, 중복 없이 나눠 입력)</h2>
+    <p class="hint">총급여 25%를 넘는 금액부터 공제됩니다. 신용카드 15%, 체크카드·현금영수증 30%, 전통시장·대중교통 40%, 도서·공연 등은 총급여 7,000만원 이하만 30%입니다.</p>
+    <div class="grid">
+      <div class="field"><label>신용카드</label><input type="number" id="creditCard" value="1800" min="0" inputmode="numeric"></div>
+      <div class="field"><label>체크카드·현금영수증</label><input type="number" id="debitCash" value="600" min="0" inputmode="numeric"></div>
+      <div class="field"><label>전통시장·대중교통</label><input type="number" id="marketTransit" value="150" min="0" inputmode="numeric"></div>
+      <div class="field"><label>도서·공연·영화 등</label><input type="number" id="culture" value="50" min="0" inputmode="numeric"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">3.</span> 세액공제 항목</h2>
+    <p class="hint">교육비는 한도 내 인정액(취학전·초중고 1명당 300만원, 대학생 900만원), 기부금은 인정 기부금을 넣어주세요. 월세는 무주택 세대주 등 요건을 갖춘 경우만 입력하세요.</p>
+    <div class="grid">
+      <div class="field"><label>연금저축 납입액 (연 600만 한도)</label><input type="number" id="pension" value="600" min="0" inputmode="numeric"></div>
+      <div class="field"><label>IRP 납입액 (합산 900만 한도)</label><input type="number" id="irp" value="0" min="0" inputmode="numeric"></div>
+      <div class="field"><label>의료비 (실손 보전 제외)</label><input type="number" id="medical" value="250" min="0" inputmode="numeric"></div>
+      <div class="field"><label>교육비 인정액</label><input type="number" id="education" value="0" min="0" inputmode="numeric"></div>
+      <div class="field"><label>보장성보험료 (연 100만 한도)</label><input type="number" id="insurance" value="100" min="0" inputmode="numeric"></div>
+      <div class="field"><label>월세 연간 지급액 (연 1,000만 한도)</label><input type="number" id="rent" value="0" min="0" inputmode="numeric"></div>
+      <div class="field"><label>기부금 인정액</label><input type="number" id="donation" value="50" min="0" inputmode="numeric"></div>
+      <div class="field"><label>주택청약 납입액 (연 300만 한도)</label><input type="number" id="cheongyak" value="240" min="0" inputmode="numeric"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>항목별 공제 내역</h2>
+    <table id="breakdown"></table>
+  </div>
+
+  <div class="card">
+    <h2>💡 남은 한도 · 지금 하면 얼마 절세?</h2>
+    <div id="actions"></div>
+  </div>
+
+  <p class="disclaimer">
+    이 계산기는 2026년 귀속 기준 추정 계산입니다. 4대보험 본인부담과 기납부세액은 요율로 추정한 값이라 실제 급여명세서·원천징수영수증과 다를 수 있고,
+    주택자금·장기주택저당차입금, 중소기업 취업자 감면, 출산·입양 공제 등은 포함하지 않았습니다. 실제 공제는 국세청 연말정산간소화 자료와 회사 정산 결과를 기준으로 확인하세요.<br>
+    근거: 소득세법 제47조·제50조·제55조·제59조·제59조의2·제59조의3·제59조의4, 조세특례제한법 제87조·제95조의2·제126조의2,
+    <a href="https://www.nts.go.kr" target="_blank">국세청 연말정산 안내</a>. 월세 한도는 2026년 지급분 연 1,000만원이며 1,400만원은 2027년 지급분부터입니다.
+    입력값은 브라우저 안에서만 계산되고 저장·전송되지 않습니다.
+  </p>
+  <div class="links">
+    <a href="/">연봉별 실수령액 표 보기</a>
+    <a class="gold" href="https://t.me/jikno20_radar" target="_blank">📲 매일 무료 재테크 리포트</a>
+  </div>
+</div>
+<script src="/tax_calc.js"></script>
+<script src="/pdf_parse.js"></script>
+<script>
+const ids = ["salary","dependents","children","children9","creditCard","debitCash","marketTransit","culture","pension","irp","medical","education","insurance","rent","donation","cheongyak"];
+const fmt = (v) => (Math.round(v * 10) / 10).toLocaleString("ko-KR") + "만원";
+function readInput() {
+  const o = {};
+  for (const id of ids) o[id] = parseFloat(document.getElementById(id).value) || 0;
+  const pre = document.getElementById("prepaidInput").value;
+  o.prepaid = pre === "" ? null : parseFloat(pre) || 0;
+  return o;
+}
+function render() {
+  const r = TaxCalc.calculate(readInput());
+  const refund = r.refund;
+  document.getElementById("refundLabel").textContent = refund >= 0 ? "예상 환급액 (지방소득세 포함)" : "예상 추가 납부액 (지방소득세 포함)";
+  document.getElementById("refundBig").textContent = fmt(Math.abs(refund));
+  document.getElementById("finalTax").textContent = fmt(r.finalTax + r.localTax);
+  document.getElementById("prepaid").textContent = fmt(r.prepaid * 1.1);
+  document.getElementById("taxBase").textContent = fmt(r.taxBase);
+  document.getElementById("marginal").textContent = Math.round(r.marginalRate * 100) + "%";
+  const rows = [
+    ["근로소득공제", r.earnedDeduction, "총급여 구간별 자동 공제"],
+    ["인적공제 (기본공제)", r.personalDeduction, "1명당 150만원"],
+    ["4대보험 본인부담 (추정)", r.social.total, "국민연금·건강·장기요양·고용"],
+    ["신용카드 등 소득공제", r.card.deduction, "기본한도 " + fmt(r.card.basicLimit) + " + 추가한도 " + fmt(r.card.additionalLimit) + ", 남은 한도 " + fmt(r.card.remainingLimit)],
+    ["주택청약 소득공제", r.cheongyakDeduction, "납입액 300만원 한도의 40%"],
+    ["산출세액", r.calculatedTax, "과세표준 " + fmt(r.taxBase)],
+    ["근로소득세액공제", -r.earnedCredit, ""],
+    ["자녀세액공제", -r.childCredit, "9세 이상 자녀 기준"],
+    ["연금계좌 세액공제", -r.pensionCredit, "인정액 " + fmt(r.pensionBase) + " × " + Math.round(r.pensionRate * 100) + "%, 남은 한도 " + fmt(r.pensionRemaining)],
+    ["특별세액공제/표준세액공제", -r.specialOrStandard, "보험 " + fmt(r.insuranceCredit) + " · 의료 " + fmt(r.medicalCredit) + " · 교육 " + fmt(r.educationCredit) + " · 기부 " + fmt(r.donationCredit)],
+    ["월세 세액공제", -r.rentCredit, r.rentEligible ? "공제율 " + Math.round(r.rentRate * 100) + "%, 한도 1,000만원" : "총급여 8,000만원 초과는 대상 아님"],
+    ["결정세액 (소득세)", r.finalTax, "지방소득세 " + fmt(r.localTax) + " 별도"],
+  ];
+  document.getElementById("breakdown").innerHTML = rows.map(([name, value, note]) =>
+    "<tr><td>" + name + (note ? "<span class='note'>" + note + "</span>" : "") + "</td><td>" + fmt(value) + "</td></tr>"
+  ).join("");
+  document.getElementById("actions").innerHTML = r.actions.length
+    ? r.actions.map(a => "<div class='action'><strong>" + a.label + (a.saving > 0 ? " → 약 " + fmt(a.saving) + " 절세" : "") + "</strong><p>" + a.note + "</p></div>").join("")
+    : "<p class='hint'>주요 한도를 모두 채웠습니다.</p>";
+}
+for (const id of [...ids, "prepaidInput"]) document.getElementById(id).addEventListener("input", render);
+const FIELD_LABELS = { salary: "총급여", creditCard: "신용카드", debitCash: "체크카드·현금영수증", marketTransit: "전통시장·대중교통", culture: "도서·공연 등", medical: "의료비", insurance: "보장성보험료", pension: "연금저축", irp: "IRP", education: "교육비", donation: "기부금", rent: "월세", cheongyak: "주택청약" };
+function loadPdfJs() {
+  return new Promise((resolve, reject) => {
+    if (window.pdfjsLib) return resolve(window.pdfjsLib);
+    const script = document.createElement("script");
+    script.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+    script.onload = () => {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      resolve(window.pdfjsLib);
+    };
+    script.onerror = reject;
+    document.head.appendChild(script);
+  });
+}
+document.getElementById("pdfFile").addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+  const status = document.getElementById("pdfStatus");
+  if (!file) return;
+  status.textContent = "PDF를 브라우저 안에서 읽는 중입니다...";
+  try {
+    const pdfjsLib = await loadPdfJs();
+    const buffer = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+    let text = "";
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const content = await page.getTextContent();
+      text += content.items.map(item => item.str).join(" ") + "\n";
+    }
+    const { values, matched } = PdfParse.parseSimplificationText(text);
+    for (const field of matched) {
+      const el = document.getElementById(field);
+      if (el) el.value = values[field];
+    }
+    render();
+    const all = Object.keys(FIELD_LABELS);
+    const missing = all.filter(f => !matched.includes(f)).map(f => FIELD_LABELS[f]);
+    status.innerHTML = matched.length
+      ? "✅ 읽은 항목: " + matched.map(f => FIELD_LABELS[f] + " " + fmt(values[f])).join(", ")
+        + (missing.length ? "<br>✏️ 못 읽은 항목은 직접 입력해 주세요: " + missing.join(", ") : "")
+        + "<br>채워진 값이 실제 간소화 자료와 같은지 한 번 확인해 주세요."
+      : "읽을 수 있는 항목을 찾지 못했습니다. 아래 칸에 직접 입력해 주세요.";
+  } catch (e) {
+    status.textContent = "PDF를 읽지 못했습니다. 암호가 걸린 파일이거나 이미지 PDF일 수 있습니다. 아래 칸에 직접 입력해 주세요.";
+  }
+});
+
+render();
+</script>
+</body>
+</html>"""
+
+
 def render_index_html(all_metrics):
     cards = "".join(
         f"""<a href="/salary/{m['salary']}.html" class="card">
@@ -249,6 +490,8 @@ def render_index_html(all_metrics):
   .header {{ background: #0F172A; color: #FFFFFF; padding: 36px 20px; text-align: center; }}
   .header h1 {{ font-size: 26px; font-weight: 900; margin-bottom: 8px; }}
   .header p {{ font-size: 14px; color: #94A3B8; margin-bottom: 20px; }}
+  .brand {{ color: #FACC15; font-weight: 900; font-size: 13px; letter-spacing: 1px; margin-bottom: 10px; }}
+  .cta-year {{ display: block; max-width: 480px; margin: 18px auto 0; background: #FACC15; color: #0F172A; font-weight: 900; padding: 15px; border-radius: 12px; text-decoration: none; font-size: 16px; }}
   .jump-box {{ max-width: 480px; margin: 0 auto; display: flex; gap: 8px; }}
   .jump-box input {{ flex: 1; padding: 14px 16px; border-radius: 12px; border: none; font-size: 16px; font-weight: 800; }}
   .jump-box button {{ background: #0284C7; color: #FFFFFF; border: none; border-radius: 12px; padding: 0 20px; font-weight: 800; font-size: 15px; cursor: pointer; }}
@@ -265,12 +508,14 @@ def render_index_html(all_metrics):
 </head>
 <body>
 <div class="header">
+  <div class="brand">직노20퍼센트 절세 레이더</div>
   <h1>💰 직장인 연봉별 실수령 · 절세 시뮬레이터</h1>
   <p>{NOW_STR} 세법 기준 · 연봉 3,000만~1억 5,000만원 121개 구간 정밀 분석</p>
   <div class="jump-box">
     <input type="number" id="salInput" placeholder="내 연봉 입력 (예: 6500)" min="3000" max="15000" step="100">
     <button onclick="goSal()">바로 조회</button>
   </div>
+  <a class="cta-year" href="/year-end.html">🧮 2026년 귀속 연말정산 환급 계산기 →</a>
 </div>
 <div class="wrap">
   <div class="grid">{cards}</div>
@@ -293,7 +538,7 @@ def main():
     salaries = list(range(3000, 15001, 100))
     all_metrics = [calc_salary_metrics(s) for s in salaries]
 
-    sitemap_urls = [f"{SITE_BASE_URL}/"]
+    sitemap_urls = [f"{SITE_BASE_URL}/", f"{SITE_BASE_URL}/year-end.html"]
     for m in all_metrics:
         s = m["salary"]
         with open(f"dist/salary/{s}.html", "w", encoding="utf-8") as f:
@@ -302,6 +547,11 @@ def main():
 
     with open("dist/index.html", "w", encoding="utf-8") as f:
         f.write(render_index_html(all_metrics))
+
+    with open("dist/year-end.html", "w", encoding="utf-8") as f:
+        f.write(render_year_end_html())
+    shutil.copyfile("tax_calc.js", "dist/tax_calc.js")
+    shutil.copyfile("pdf_parse.js", "dist/pdf_parse.js")
 
     sitemap_xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     for u in sitemap_urls:
