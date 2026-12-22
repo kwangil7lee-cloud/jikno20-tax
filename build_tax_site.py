@@ -1,7 +1,9 @@
 import os
 import json
+import math
 import shutil
 from datetime import datetime, timezone, timedelta
+from html import escape
 
 KST = timezone(timedelta(hours=9))
 NOW_STR = datetime.now(KST).strftime("%Y.%m.%d")
@@ -12,8 +14,89 @@ SITE_BASE_URL = "https://jikno20-tax.pages.dev"
 TELEGRAM_URL = "https://t.me/jikno20_radar"
 KAKAO_URL = "https://open.kakao.com/o/s86f7dZi"
 BLOG_URL = "https://m.blog.naver.com/pois85"
-APT_RADAR_URL = "https://apt-radar-5gh.pages.dev/?utm_source=tax"
+APT_RADAR_BASE_URL = "https://apt-radar-5gh.pages.dev/"
+# 기존 jikno20-tax 유입 링크와 같은 utm_source=tax를 유지한다. (내집컷 /api/event가 source=tax로 집계)
+APT_RADAR_URL = f"{APT_RADAR_BASE_URL}?utm_source=tax"
 OG_IMAGE_URL = f"{SITE_BASE_URL}/og-image.png"
+
+# 내집컷(apt-radar) 연봉 연동 CTA — apt-radar build_site.py restoreFilterState가 읽는 파라미터와 일치
+# inc/cash는 만원 단위, hh300=1·houses=1·goal=MAX·mode=LIVE·reg=ALL은 내집컷 기본 조건이다.
+TIER_UTM_SOURCE = "tax"
+TIER_UTM_CAMPAIGN = "salary_to_tier"
+TIER_CASH_DEFAULT = 20000
+TIER_CASH_CHIPS = ((20000, "현금 2억"), (30000, "현금 3억"), (50000, "현금 5억"))
+TIER_TITLE_DETAIL = "방금 계산한 연봉 {n}만 원으로 내 집 몇 등급?"
+TIER_TITLE_TYPED = "방금 입력한 연봉 {n}만 원으로 내 집 몇 등급?"
+TIER_TITLE_YEAREND = "방금 계산한 총급여 {n}만 원으로 내 집 몇 등급?"
+TIER_EMPTY_TITLE = "연봉을 입력하면 내 집 등급이 바로 나와요"
+TIER_EMPTY_TITLE_YEAREND = "총급여를 입력하면 내 집 등급이 바로 나와요"
+
+TIER_CTA_CSS = """
+  /* 내집컷 연봉 연동 CTA: 다크 네이비 + 샴페인 골드 */
+  .tier-cta { position: relative; min-width: 0; background: linear-gradient(135deg, #0B1B33 0%, #10264A 55%, #0B1B33 100%); border: 1px solid rgba(214,196,146,0.52); border-radius: 18px; padding: 20px; margin-bottom: 18px; color: #F8FAFC; box-shadow: 0 8px 22px rgba(11,27,51,0.16); }
+  .tier-cta-badge { display: inline-block; max-width: 100%; font-size: 11px; font-weight: 800; letter-spacing: 0.4px; color: #E8CFA0; background: rgba(228,201,144,0.11); border: 1px solid rgba(214,196,146,0.42); border-radius: 999px; padding: 4px 10px; margin-bottom: 10px; }
+  .tier-cta-title { font-size: 19px; font-weight: 900; line-height: 1.35; letter-spacing: -0.3px; color: #FFFFFF; margin: 0 0 6px; }
+  .tier-cta-sub { font-size: 13.5px; color: #C7D2E2; line-height: 1.5; margin: 0 0 14px; }
+  .tier-cta-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .tier-chip { flex: 0 0 auto; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(214,196,146,0.38); background: rgba(255,255,255,0.04); color: #E2E8F0; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+  .tier-chip.active { border-color: rgba(255,240,205,0.90); background: linear-gradient(135deg, #F8E8BC 0%, #E8CA7C 48%, #D0A651 100%); color: #16130A; }
+  .tier-cta-btn { display: block; min-width: 0; text-align: center; background: linear-gradient(135deg, #F8E8BC 0%, #E8CA7C 48%, #D0A651 100%); color: #16130A; font-size: 15.5px; font-weight: 900; text-decoration: none; padding: 14px 16px; border-radius: 12px; box-shadow: 0 4px 14px rgba(212,175,55,0.22); }
+  .tier-cta-btn:hover { filter: brightness(1.03); }
+  .tier-cta-foot { margin: 10px 0 0; font-size: 11.5px; color: #93A4BC; text-align: center; }
+  @media (max-width: 420px) {
+    .tier-cta { padding: 16px 14px; border-radius: 16px; }
+    .tier-cta-title { font-size: 17.5px; }
+    .tier-cta-sub { font-size: 13px; }
+    .tier-chip { min-height: 40px; padding: 0 12px; font-size: 12.5px; }
+    .tier-cta-btn { font-size: 15px; padding: 13px 12px; }
+  }
+"""
+
+
+def normalize_tier_salary(value):
+    """만원 단위 연봉을 내집컷 inc 파라미터 값으로 정규화한다. 0 이하·비숫자는 0(내집컷 소득 기준 없음)."""
+    try:
+        n = float(value)
+    except (TypeError, ValueError):
+        return 0
+    if not math.isfinite(n) or n <= 0:
+        return 0
+    return int(round(n))
+
+
+def build_tier_url(salary_man, cash=TIER_CASH_DEFAULT):
+    """내집컷 조건 딥링크. apt-radar restoreFilterState가 mode·reg·cash·goal·houses·hh300·inc를 읽는다."""
+    sal = normalize_tier_salary(salary_man)
+    try:
+        c = int(round(float(cash)))
+    except (TypeError, ValueError):
+        c = TIER_CASH_DEFAULT
+    if c < 0:
+        c = TIER_CASH_DEFAULT
+    return (
+        f"{APT_RADAR_BASE_URL}?mode=LIVE&reg=ALL&cash={c}&goal=MAX"
+        f"&houses=1&hh300=1&inc={sal}"
+        f"&utm_source={TIER_UTM_SOURCE}&utm_campaign={TIER_UTM_CAMPAIGN}"
+    )
+
+
+def render_tier_cta(salary_man, title_template=TIER_TITLE_DETAIL, empty_title=TIER_EMPTY_TITLE, cash=TIER_CASH_DEFAULT):
+    """연봉이 그대로 inc 파라미터에 실린 내집컷 원클릭 CTA 카드."""
+    sal = normalize_tier_salary(salary_man)
+    url = build_tier_url(sal, cash)
+    title = title_template.replace("{n}", f"{sal:,}") if sal > 0 else empty_title
+    chips = "".join(
+        f'<button type="button" class="tier-chip{" active" if c == cash else ""}" data-cash="{c}" aria-pressed="{"true" if c == cash else "false"}">{label}</button>'
+        for c, label in TIER_CASH_CHIPS
+    )
+    return f"""  <section class="tier-cta" id="tierCta" data-salary="{sal}" data-cash="{cash}" data-title-template="{escape(title_template, quote=True)}" data-empty-title="{escape(empty_title, quote=True)}" aria-label="내집컷 연봉 연동">
+    <span class="tier-cta-badge">내집컷 · 내 집 등급 성적표</span>
+    <h3 class="tier-cta-title">{escape(title)}</h3>
+    <p class="tier-cta-sub">타이핑 없이 10초 만에 내 조건 성적표 확인</p>
+    <div class="tier-cta-chips" role="group" aria-label="현금 선택">{chips}</div>
+    <a class="tier-cta-btn" id="tierCtaLink" href="{escape(url, quote=True)}" target="_blank" rel="noopener">내 조건 성적표 보기 →</a>
+    <p class="tier-cta-foot">내집컷 무료·무로그인 · 매일 08:30 업데이트</p>
+  </section>"""
 
 
 def earned_income_deduction(salary):
@@ -217,7 +300,7 @@ def render_detail_html(m):
   .peer-card {{ display: block; min-width: 0; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px; text-decoration: none; color: inherit; font-weight: 800; font-size: 14px; }}
   .peer-card:hover {{ border-color: #0284C7; }}
   .peer-card span {{ font-size: 12px; color: #0284C7; font-weight: 700; }}
-</style>
+{TIER_CTA_CSS}</style>
 </head>
 <body>
 <div class="topbar">
@@ -256,6 +339,8 @@ def render_detail_html(m):
       </div>
     </div>
   </div>
+
+{render_tier_cta(s, TIER_TITLE_DETAIL)}
 
   <div class="box">
     <h2>🧮 내 납입액 기준 실시간 연말정산 환급액 시뮬레이터</h2>
@@ -313,6 +398,7 @@ def render_detail_html(m):
   </div>
 </div>
 
+<script src="/tier_cta.js"></script>
 <script>
 const RATE = {m['credit_rate']};
 function calcTax() {{
@@ -462,9 +548,7 @@ __JSONLD__
   .share-row .btn-download { background: #0284C7; color: #fff; }
   .share-row .btn-copy { background: #1E3A5F; color: #E2E8F0; }
   #shareStatus { color: #CBD5E1; font-size: 13px; margin-top: 10px; min-height: 20px; }
-  .apt-link { display: block; background: linear-gradient(135deg, #0F172A, #12325B); border: 1px solid #2563EB; border-radius: 18px; padding: 20px; margin-bottom: 16px; text-decoration: none; }
-  .apt-link strong { color: #FACC15; font-size: 17px; font-weight: 900; display: block; }
-  .apt-link span { color: #CBD5E1; font-size: 13.5px; display: block; margin-top: 5px; line-height: 1.6; }
+__TIER_CTA_CSS__
   .faq dt { font-weight: 800; font-size: 14.5px; color: #F8FAFC; margin-top: 16px; }
   .faq dt:first-child { margin-top: 0; }
   .faq dd { color: #94A3B8; font-size: 13.5px; line-height: 1.75; margin-top: 4px; }
@@ -520,10 +604,7 @@ __JSONLD__
     <p id="shareStatus"></p>
   </div>
 
-  <a class="apt-link" href="https://apt-radar-5gh.pages.dev/?utm_source=tax" target="_blank" rel="noopener">
-    <strong>환급액으로 내 돈 최대치 집 보기 →</strong>
-    <span>직노20퍼센트 아파트 레이더에서 내 현금·연소득으로 갈 수 있는 최대 좋은 곳과 월급으로 버틸 수 있는 집을 확인하세요. 무료·무로그인, 매일 08:30 업데이트.</span>
-  </a>
+__TIER_CTA_HTML__
 
   <div class="card">
     <h2><span class="num">1.</span> 기본 조건</h2>
@@ -613,6 +694,7 @@ __FAQ_HTML__
     <a class="gold" href="https://t.me/jikno20_radar" target="_blank">매일 무료 재테크 리포트</a>
   </div>
 </div>
+<script src="/tier_cta.js"></script>
 <script src="/tax_calc.js"></script>
 <script src="/pdf_parse.js"></script>
 <script src="/result_card.js"></script>
@@ -661,6 +743,10 @@ function render() {
   document.getElementById("actions").innerHTML = r.actions.length
     ? r.actions.map(a => "<div class='action'><strong>" + a.label + (a.saving > 0 ? " → 약 " + fmt(a.saving) + " 절세" : "") + "</strong><p>" + a.note + "</p></div>").join("")
     : "<p class='hint'>주요 한도를 모두 채웠습니다.</p>";
+  if (window.TierCta) {
+    const cta = document.getElementById("tierCta");
+    if (cta) TierCta.update(cta, r.salary);
+  }
 }
 for (const id of [...ids, "familyCredit", "prepaidInput"]) document.getElementById(id).addEventListener("input", render);
 document.getElementById("familyCredit").addEventListener("change", render);
@@ -765,7 +851,11 @@ render();
 </script>
 </body>
 </html>"""
-    return html.replace("__FAQ_HTML__", faq_html).replace("__JSONLD__", jsonld.replace("</", "<\\/"))
+    return (html
+            .replace("__FAQ_HTML__", faq_html)
+            .replace("__JSONLD__", jsonld.replace("</", "<\\/"))
+            .replace("__TIER_CTA_CSS__", TIER_CTA_CSS)
+            .replace("__TIER_CTA_HTML__", render_tier_cta(6000, TIER_TITLE_YEAREND, TIER_EMPTY_TITLE_YEAREND)))
 
 
 FEATURED_SALARIES = {3000, 4000, 5000, 6000, 7000, 8000, 10000, 15000}
@@ -846,7 +936,7 @@ def render_index_html(all_metrics):
     .list-note {{ font-size: 12.5px; }}
     .basis-note {{ font-size: 11.5px; }}
   }}
-</style>
+{TIER_CTA_CSS}</style>
 </head>
 <body>
 <div class="header">
@@ -860,11 +950,13 @@ def render_index_html(all_metrics):
   <a class="cta-year" href="/year-end">2026년 귀속 연말정산 환급 계산기 →</a>
 </div>
 <div class="wrap">
+{render_tier_cta(0, TIER_TITLE_TYPED)}
   <p class="list-note" id="listNote">대표 연봉만 먼저 보여드려요. 위에서 연봉을 검색하면 전체 121개 구간이 나와요.</p>
   <div class="grid" id="salaryGrid">{cards}</div>
   <p class="no-result" id="noResult">해당 연봉 구간이 없어요. 3,000만~1억 5,000만원 사이로 입력해 보세요.</p>
   <p class="basis-note">월 실수령액은 본인 1인·부양가족 없음(표준세액공제 반영) 기준 추정이며, 비과세 식대 등은 총급여에 포함하지 않습니다. 4대보험은 2026년 근로자 요율(국민연금 4.75%·건강보험 3.595%·장기요양 13.14%·고용보험 0.9%)을 적용했습니다.</p>
 </div>
+<script src="/tier_cta.js"></script>
 <script>
 function filterCards() {{
   const q = document.getElementById("salInput").value.trim();
@@ -880,6 +972,10 @@ function filterCards() {{
   document.getElementById("listNote").textContent = q === ""
     ? "대표 연봉만 먼저 보여드려요. 위에서 연봉을 검색하면 전체 121개 구간이 나와요."
     : "검색 결과 " + shown + "개 구간이에요. 검색어를 지우면 대표 연봉으로 돌아가요.";
+  if (window.TierCta) {{
+    const cta = document.getElementById("tierCta");
+    if (cta) TierCta.update(cta, q);
+  }}
 }}
 filterCards();
 function goSal() {{
@@ -911,6 +1007,7 @@ def main():
 
     with open("dist/year-end.html", "w", encoding="utf-8") as f:
         f.write(render_year_end_html())
+    shutil.copyfile("tier_cta.js", "dist/tier_cta.js")
     shutil.copyfile("tax_calc.js", "dist/tax_calc.js")
     shutil.copyfile("pdf_parse.js", "dist/pdf_parse.js")
     shutil.copyfile("result_card.js", "dist/result_card.js")

@@ -154,9 +154,26 @@
   .share-row .btn-download { background: #0284C7; color: #fff; }
   .share-row .btn-copy { background: #1E3A5F; color: #E2E8F0; }
   #shareStatus { color: #CBD5E1; font-size: 13px; margin-top: 10px; min-height: 20px; }
-  .apt-link { display: block; background: linear-gradient(135deg, #0F172A, #12325B); border: 1px solid #2563EB; border-radius: 18px; padding: 20px; margin-bottom: 16px; text-decoration: none; }
-  .apt-link strong { color: #FACC15; font-size: 17px; font-weight: 900; display: block; }
-  .apt-link span { color: #CBD5E1; font-size: 13.5px; display: block; margin-top: 5px; line-height: 1.6; }
+
+  /* 내집컷 연봉 연동 CTA: 다크 네이비 + 샴페인 골드 */
+  .tier-cta { position: relative; min-width: 0; background: linear-gradient(135deg, #0B1B33 0%, #10264A 55%, #0B1B33 100%); border: 1px solid rgba(214,196,146,0.52); border-radius: 18px; padding: 20px; margin-bottom: 18px; color: #F8FAFC; box-shadow: 0 8px 22px rgba(11,27,51,0.16); }
+  .tier-cta-badge { display: inline-block; max-width: 100%; font-size: 11px; font-weight: 800; letter-spacing: 0.4px; color: #E8CFA0; background: rgba(228,201,144,0.11); border: 1px solid rgba(214,196,146,0.42); border-radius: 999px; padding: 4px 10px; margin-bottom: 10px; }
+  .tier-cta-title { font-size: 19px; font-weight: 900; line-height: 1.35; letter-spacing: -0.3px; color: #FFFFFF; margin: 0 0 6px; }
+  .tier-cta-sub { font-size: 13.5px; color: #C7D2E2; line-height: 1.5; margin: 0 0 14px; }
+  .tier-cta-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .tier-chip { flex: 0 0 auto; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(214,196,146,0.38); background: rgba(255,255,255,0.04); color: #E2E8F0; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+  .tier-chip.active { border-color: rgba(255,240,205,0.90); background: linear-gradient(135deg, #F8E8BC 0%, #E8CA7C 48%, #D0A651 100%); color: #16130A; }
+  .tier-cta-btn { display: block; min-width: 0; text-align: center; background: linear-gradient(135deg, #F8E8BC 0%, #E8CA7C 48%, #D0A651 100%); color: #16130A; font-size: 15.5px; font-weight: 900; text-decoration: none; padding: 14px 16px; border-radius: 12px; box-shadow: 0 4px 14px rgba(212,175,55,0.22); }
+  .tier-cta-btn:hover { filter: brightness(1.03); }
+  .tier-cta-foot { margin: 10px 0 0; font-size: 11.5px; color: #93A4BC; text-align: center; }
+  @media (max-width: 420px) {
+    .tier-cta { padding: 16px 14px; border-radius: 16px; }
+    .tier-cta-title { font-size: 17.5px; }
+    .tier-cta-sub { font-size: 13px; }
+    .tier-chip { min-height: 40px; padding: 0 12px; font-size: 12.5px; }
+    .tier-cta-btn { font-size: 15px; padding: 13px 12px; }
+  }
+
   .faq dt { font-weight: 800; font-size: 14.5px; color: #F8FAFC; margin-top: 16px; }
   .faq dt:first-child { margin-top: 0; }
   .faq dd { color: #94A3B8; font-size: 13.5px; line-height: 1.75; margin-top: 4px; }
@@ -212,10 +229,14 @@
     <p id="shareStatus"></p>
   </div>
 
-  <a class="apt-link" href="https://apt-radar-5gh.pages.dev/?utm_source=tax" target="_blank" rel="noopener">
-    <strong>환급액으로 내 돈 최대치 집 보기 →</strong>
-    <span>직노20퍼센트 아파트 레이더에서 내 현금·연소득으로 갈 수 있는 최대 좋은 곳과 월급으로 버틸 수 있는 집을 확인하세요. 무료·무로그인, 매일 08:30 업데이트.</span>
-  </a>
+  <section class="tier-cta" id="tierCta" data-salary="6000" data-cash="20000" data-title-template="방금 계산한 총급여 {n}만 원으로 내 집 몇 등급?" data-empty-title="총급여를 입력하면 내 집 등급이 바로 나와요" aria-label="내집컷 연봉 연동">
+    <span class="tier-cta-badge">내집컷 · 내 집 등급 성적표</span>
+    <h3 class="tier-cta-title">방금 계산한 총급여 6,000만 원으로 내 집 몇 등급?</h3>
+    <p class="tier-cta-sub">타이핑 없이 10초 만에 내 조건 성적표 확인</p>
+    <div class="tier-cta-chips" role="group" aria-label="현금 선택"><button type="button" class="tier-chip active" data-cash="20000" aria-pressed="true">현금 2억</button><button type="button" class="tier-chip" data-cash="30000" aria-pressed="false">현금 3억</button><button type="button" class="tier-chip" data-cash="50000" aria-pressed="false">현금 5억</button></div>
+    <a class="tier-cta-btn" id="tierCtaLink" href="https://apt-radar-5gh.pages.dev/?mode=LIVE&amp;reg=ALL&amp;cash=20000&amp;goal=MAX&amp;houses=1&amp;hh300=1&amp;inc=6000&amp;utm_source=tax&amp;utm_campaign=salary_to_tier" target="_blank" rel="noopener">내 조건 성적표 보기 →</a>
+    <p class="tier-cta-foot">내집컷 무료·무로그인 · 매일 08:30 업데이트</p>
+  </section>
 
   <div class="card">
     <h2><span class="num">1.</span> 기본 조건</h2>
@@ -305,6 +326,7 @@
     <a class="gold" href="https://t.me/jikno20_radar" target="_blank">매일 무료 재테크 리포트</a>
   </div>
 </div>
+<script src="/tier_cta.js"></script>
 <script src="/tax_calc.js"></script>
 <script src="/pdf_parse.js"></script>
 <script src="/result_card.js"></script>
@@ -353,6 +375,10 @@ function render() {
   document.getElementById("actions").innerHTML = r.actions.length
     ? r.actions.map(a => "<div class='action'><strong>" + a.label + (a.saving > 0 ? " → 약 " + fmt(a.saving) + " 절세" : "") + "</strong><p>" + a.note + "</p></div>").join("")
     : "<p class='hint'>주요 한도를 모두 채웠습니다.</p>";
+  if (window.TierCta) {
+    const cta = document.getElementById("tierCta");
+    if (cta) TierCta.update(cta, r.salary);
+  }
 }
 for (const id of [...ids, "familyCredit", "prepaidInput"]) document.getElementById(id).addEventListener("input", render);
 document.getElementById("familyCredit").addEventListener("change", render);

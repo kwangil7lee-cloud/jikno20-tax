@@ -86,6 +86,25 @@
   .peer-card { display: block; min-width: 0; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px; text-decoration: none; color: inherit; font-weight: 800; font-size: 14px; }
   .peer-card:hover { border-color: #0284C7; }
   .peer-card span { font-size: 12px; color: #0284C7; font-weight: 700; }
+
+  /* 내집컷 연봉 연동 CTA: 다크 네이비 + 샴페인 골드 */
+  .tier-cta { position: relative; min-width: 0; background: linear-gradient(135deg, #0B1B33 0%, #10264A 55%, #0B1B33 100%); border: 1px solid rgba(214,196,146,0.52); border-radius: 18px; padding: 20px; margin-bottom: 18px; color: #F8FAFC; box-shadow: 0 8px 22px rgba(11,27,51,0.16); }
+  .tier-cta-badge { display: inline-block; max-width: 100%; font-size: 11px; font-weight: 800; letter-spacing: 0.4px; color: #E8CFA0; background: rgba(228,201,144,0.11); border: 1px solid rgba(214,196,146,0.42); border-radius: 999px; padding: 4px 10px; margin-bottom: 10px; }
+  .tier-cta-title { font-size: 19px; font-weight: 900; line-height: 1.35; letter-spacing: -0.3px; color: #FFFFFF; margin: 0 0 6px; }
+  .tier-cta-sub { font-size: 13.5px; color: #C7D2E2; line-height: 1.5; margin: 0 0 14px; }
+  .tier-cta-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .tier-chip { flex: 0 0 auto; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(214,196,146,0.38); background: rgba(255,255,255,0.04); color: #E2E8F0; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+  .tier-chip.active { border-color: rgba(255,240,205,0.90); background: linear-gradient(135deg, #F8E8BC 0%, #E8CA7C 48%, #D0A651 100%); color: #16130A; }
+  .tier-cta-btn { display: block; min-width: 0; text-align: center; background: linear-gradient(135deg, #F8E8BC 0%, #E8CA7C 48%, #D0A651 100%); color: #16130A; font-size: 15.5px; font-weight: 900; text-decoration: none; padding: 14px 16px; border-radius: 12px; box-shadow: 0 4px 14px rgba(212,175,55,0.22); }
+  .tier-cta-btn:hover { filter: brightness(1.03); }
+  .tier-cta-foot { margin: 10px 0 0; font-size: 11.5px; color: #93A4BC; text-align: center; }
+  @media (max-width: 420px) {
+    .tier-cta { padding: 16px 14px; border-radius: 16px; }
+    .tier-cta-title { font-size: 17.5px; }
+    .tier-cta-sub { font-size: 13px; }
+    .tier-chip { min-height: 40px; padding: 0 12px; font-size: 12.5px; }
+    .tier-cta-btn { font-size: 15px; padding: 13px 12px; }
+  }
 </style>
 </head>
 <body>
@@ -99,7 +118,7 @@
   <div class="hero">
     <span class="badge">총급여 14,200만원 구간 · 세액공제율 13.2% 적용</span>
     <h1>연봉 14,200만원 연말정산 · ISA·연금·IRP 절세 리포트</h1>
-    <div class="meta">적용 기준: 총급여 5,500만원 초과(13.2% 기본 공제) · 2026.12.20 세법 기준</div>
+    <div class="meta">적용 기준: 총급여 5,500만원 초과(13.2% 기본 공제) · 2026.12.22 세법 기준</div>
     <div class="meta-note">월 실수령액은 본인 1인·부양가족 없음(표준세액공제 반영) 기준 추정이며, 비과세 식대 등은 총급여에 포함하지 않습니다.</div>
 
     <div class="kpi-grid">
@@ -125,6 +144,15 @@
       </div>
     </div>
   </div>
+
+  <section class="tier-cta" id="tierCta" data-salary="14200" data-cash="20000" data-title-template="방금 계산한 연봉 {n}만 원으로 내 집 몇 등급?" data-empty-title="연봉을 입력하면 내 집 등급이 바로 나와요" aria-label="내집컷 연봉 연동">
+    <span class="tier-cta-badge">내집컷 · 내 집 등급 성적표</span>
+    <h3 class="tier-cta-title">방금 계산한 연봉 14,200만 원으로 내 집 몇 등급?</h3>
+    <p class="tier-cta-sub">타이핑 없이 10초 만에 내 조건 성적표 확인</p>
+    <div class="tier-cta-chips" role="group" aria-label="현금 선택"><button type="button" class="tier-chip active" data-cash="20000" aria-pressed="true">현금 2억</button><button type="button" class="tier-chip" data-cash="30000" aria-pressed="false">현금 3억</button><button type="button" class="tier-chip" data-cash="50000" aria-pressed="false">현금 5억</button></div>
+    <a class="tier-cta-btn" id="tierCtaLink" href="https://apt-radar-5gh.pages.dev/?mode=LIVE&amp;reg=ALL&amp;cash=20000&amp;goal=MAX&amp;houses=1&amp;hh300=1&amp;inc=14200&amp;utm_source=tax&amp;utm_campaign=salary_to_tier" target="_blank" rel="noopener">내 조건 성적표 보기 →</a>
+    <p class="tier-cta-foot">내집컷 무료·무로그인 · 매일 08:30 업데이트</p>
+  </section>
 
   <div class="box">
     <h2>🧮 내 납입액 기준 실시간 연말정산 환급액 시뮬레이터</h2>
@@ -182,6 +210,7 @@
   </div>
 </div>
 
+<script src="/tier_cta.js"></script>
 <script>
 const RATE = 0.132;
 function calcTax() {
