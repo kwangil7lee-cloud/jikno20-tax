@@ -428,11 +428,13 @@ YEAR_END_FAQ = [
     ("계산기 결과가 실제 환급액과 다른 이유는?",
      "4대보험료와 기납부세액은 요율과 입력값으로 추정하고, 주택자금·장기주택저당차입금 이자, 중소기업 취업자 감면, 혼인 세액공제, 난임·미숙아 의료비 특례 등은 반영하지 않았기 때문입니다. 최종 금액은 국세청 간소화 자료와 회사 정산 결과로 확인하세요."),
     ("2026년 귀속 연말정산에서 달라진 점은?",
-     "신용카드 등 소득공제 기본한도가 자녀 수에 따라 늘었습니다(총급여 7,000만원 이하 1명 350만·2명 이상 400만원, 초과 1명 275만·2명 이상 300만원). 자녀세액공제는 9세 이상 자녀가 대상이며 2017년생은 제외됩니다. 고향사랑기부금은 10만원 초과 20만원 이하 구간 공제율이 40%로 올랐고, 월세 세액공제 한도는 2026년 지급분까지 1,000만원입니다(2027년 지급분부터 1,400만원)."),
+     "신용카드 등 소득공제 기본한도가 자녀 수에 따라 늘었습니다(총급여 7,000만원 이하 1명 350만·2명 이상 400만원, 초과 1명 275만·2명 이상 300만원). 자녀세액공제는 9세 이상 자녀가 대상이며 2017년생은 제외됩니다. 고향사랑기부금은 10만원 초과 20만원 이하 구간 공제율이 40%(지방소득세 포함 실질 44%)로 올랐고, 월세 세액공제 한도는 2026년 지급분까지 1,000만원입니다(2027년 지급분부터 1,400만원). 보육수당은 6세 이하 자녀 1인당 월 20만원까지 비과세이고, 대중교통 40% 공제는 2026년 사용분까지 적용됩니다. 혼인세액공제는 2026.12.31 혼인신고분까지 1인 50만원(계산기 미포함)이며, 생산직 야간·연장·휴일수당 비과세 대상은 월정액 260만·직전 총급여 3,700만원 이하로 확대됐습니다(비과세 한도는 연 240만원 유지)."),
+    ("2026년 귀속 연말정산 핵심 일정은?",
+     "12/31(목) 연금저축·IRP·고향사랑·혼인신고 마감 → 2027-01-15(금) 간소화 개통 → 01-19(화) 일괄제공 동의 마감 → 01-20~22 회사 일괄제공 순차 제공 → 무주택확인서 2월 말(1/20 이후 제출 시 간소화 미표시)"),
     ("연금저축·IRP는 얼마까지 넣는 게 좋나요?",
      "총급여 5,500만원 이하면 세액공제율 15%(지방소득세 포함 16.5%)를 받을 수 있어 연금저축 600만원과 IRP 300만원을 합쳐 900만원까지 채우는 것이 유리합니다. ISA 만기자금을 60일 안에 연금계좌로 옮기면 전환금액의 10%(최대 300만원)가 공제 대상에 추가됩니다."),
     ("소득공제 문턱은 어떻게 되나요?",
-     "신용카드·체크카드·현금영수증 사용액은 총급여의 25%를 넘는 금액부터, 의료비는 총급여의 3%를 넘는 금액부터 공제됩니다. 카드 사용액이 문턱을 넘었다면 체크카드·현금영수증(30%)과 전통시장·대중교통(40%)을 쓰는 편이 유리합니다."),
+     "신용카드·체크카드·현금영수증 사용액은 총급여의 25%를 넘는 금액부터, 의료비는 총급여의 3%를 넘는 금액부터 공제됩니다. 카드 사용액이 문턱을 넘었다면 체크카드·현금영수증(30%)과 전통시장·대중교통(40%)을 쓰는 편이 유리합니다. 대중교통 40%는 2026년 사용분까지입니다."),
 ]
 
 
@@ -511,7 +513,7 @@ __JSONLD__
   .hint { color: #94A3B8; font-size: 13px; margin-bottom: 14px; line-height: 1.65; }
   .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   @media (min-width: 640px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  .field { min-width: 0; }
+  .field { min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
   .field label { display: block; font-size: 12px; font-weight: 700; color: #CBD5E1; margin-bottom: 5px; min-height: 32px; }
   .field input, .field select { width: 100%; min-width: 0; max-width: 100%; padding: 12px; border: 1px solid #334155; border-radius: 12px; background: #0B1220; color: #F8FAFC; font-size: 16px; font-weight: 800; }
   .field input:focus, .field select:focus { outline: 2px solid #38BDF8; border-color: #38BDF8; }
@@ -637,18 +639,18 @@ __TIER_CTA_HTML__
 
   <div class="card">
     <h2><span class="num">2.</span> 카드 사용액 (연간, 중복 없이 나눠 입력)</h2>
-    <p class="hint">총급여 25%를 넘는 금액부터 공제됩니다. 신용카드 15%, 체크카드·현금영수증 30%, 전통시장·대중교통 40%, 도서·공연 등은 총급여 7,000만원 이하만 30%입니다. 기본한도는 총급여 7,000만원 이하 300만원(자녀 1명 350만·2명 이상 400만원), 초과 250만원(1명 275만·2명 이상 300만원)이고, 전통시장·대중교통·문화체육은 별도 추가한도(300만원·200만원)가 있습니다.</p>
+    <p class="hint">총급여 25%를 넘는 금액부터 공제됩니다. 신용카드 15%, 체크카드·현금영수증 30%, 전통시장·대중교통 40%, 도서·공연·헬스장·수영장 등(문화체육)은 총급여 7,000만원 이하만 30%이며, 2026년 1~12월 결제분 전체에 적용됩니다(문화비 등록 사업자만, 강습비·입회금 제외·구분 불가 시 50%). 기본한도는 총급여 7,000만원 이하 300만원(자녀 1명 350만·2명 이상 400만원), 초과 250만원(1명 275만·2명 이상 300만원)이고, 전통시장·대중교통·문화체육은 별도 추가한도(300만원·200만원)가 있습니다.</p>
     <div class="grid">
       <div class="field"><label>신용카드</label><input type="number" id="creditCard" value="1800" min="0" inputmode="numeric"></div>
       <div class="field"><label>체크카드·현금영수증</label><input type="number" id="debitCash" value="600" min="0" inputmode="numeric"></div>
       <div class="field"><label>전통시장·대중교통</label><input type="number" id="marketTransit" value="150" min="0" inputmode="numeric"></div>
-      <div class="field"><label>도서·공연·영화 등</label><input type="number" id="culture" value="50" min="0" inputmode="numeric"></div>
+      <div class="field"><label>도서·공연·영화·헬스장·수영장 등(문화체육)</label><input type="number" id="culture" value="50" min="0" inputmode="numeric"></div>
     </div>
   </div>
 
   <div class="card">
     <h2><span class="num">3.</span> 세액공제 항목</h2>
-    <p class="hint">연금저축 600만·IRP 합산 900만원 한도이고, ISA 만기전환은 전환액의 10%(최대 300만원)가 공제 대상에 추가됩니다. 교육비는 한도 내 인정액(취학전·초중고 1명당 300만원, 대학생 900만원), 월세는 무주택 세대주 등 요건을 갖춘 경우만 입력하세요. 의료비는 총급여 3%를 넘는 금액의 15%이며, 이 계산기는 일반 부양가족 기준 연 700만원 한도로 단순화했습니다(본인·65세 이상·장애인은 한도 없음).</p>
+    <p class="hint">연금저축 600만·IRP 합산 900만원 한도이고, ISA 만기전환은 전환액의 10%(최대 300만원)가 공제 대상에 추가됩니다. 교육비는 한도 내 인정액(취학전·초중고 1명당 300만원, 대학생 900만원)이고, 2026년부터 만 9세 미만·초2 이하 예능학원·체육시설 수강료가 포함되며 대학생 교육비 자녀 소득요건은 폐지됐습니다. 월세는 무주택 세대주 등 요건을 갖춘 경우만 입력하세요. 주말부부가 각자 공제하는 경우에도 부부 합산 연 1,000만원 한도(주소지가 다른 시·군·구, 배우자 총급여 8,000만원 이하, 세대주가 주택 관련 공제 미적용 시)이고, 3자녀 이상은 100㎡ 이하까지 완화됩니다. 의료비는 총급여 3%를 넘는 금액의 15%이며, 이 계산기는 일반 부양가족 기준 연 700만원 한도로 단순화했습니다(본인·65세 이상·장애인은 한도 없음).</p>
     <div class="grid">
       <div class="field"><label>연금저축 납입액 (연 600만 한도)</label><input type="number" id="pension" value="600" min="0" inputmode="numeric"></div>
       <div class="field"><label>IRP 납입액 (합산 900만 한도)</label><input type="number" id="irp" value="0" min="0" inputmode="numeric"></div>
@@ -656,9 +658,9 @@ __TIER_CTA_HTML__
       <div class="field"><label>의료비 (실손 보전 제외, 일반 부양가족 700만 한도)</label><input type="number" id="medical" value="250" min="0" inputmode="numeric"></div>
       <div class="field"><label>교육비 인정액</label><input type="number" id="education" value="0" min="0" inputmode="numeric"></div>
       <div class="field"><label>보장성보험료 (연 100만 한도)</label><input type="number" id="insurance" value="100" min="0" inputmode="numeric"></div>
-      <div class="field"><label>월세 연간 지급액 (연 1,000만 한도)</label><input type="number" id="rent" value="0" min="0" inputmode="numeric"></div>
+      <div class="field"><label>월세 연간 지급액 (연 1,000만 한도·주말부부 합산)</label><input type="number" id="rent" value="0" min="0" inputmode="numeric"></div>
       <div class="field"><label>일반기부금 인정액 (1천만원 초과분 30%)</label><input type="number" id="donation" value="50" min="0" inputmode="numeric"></div>
-      <div class="field"><label>고향사랑기부금 (10만원 이하 전액, 10~20만원 40%, 이후 15%)</label><input type="number" id="hometownDonation" value="0" min="0" inputmode="numeric"></div>
+      <div class="field"><label>고향사랑기부금 (10만원 이하 전액, 10~20만원 40%·지방소득세 포함 실질 44%, 이후 15%)</label><input type="number" id="hometownDonation" value="0" min="0" inputmode="numeric"></div>
       <div class="field"><label>주택청약 납입액 (연 300만 한도)</label><input type="number" id="cheongyak" value="240" min="0" inputmode="numeric"></div>
     </div>
   </div>
@@ -750,7 +752,7 @@ function render() {
 }
 for (const id of [...ids, "familyCredit", "prepaidInput"]) document.getElementById(id).addEventListener("input", render);
 document.getElementById("familyCredit").addEventListener("change", render);
-const FIELD_LABELS = { salary: "총급여", creditCard: "신용카드", debitCash: "체크카드·현금영수증", marketTransit: "전통시장·대중교통", culture: "도서·공연 등", medical: "의료비", insurance: "보장성보험료", pension: "연금저축", irp: "IRP", education: "교육비", donation: "일반기부금", hometownDonation: "고향사랑기부금", rent: "월세", cheongyak: "주택청약" };
+const FIELD_LABELS = { salary: "총급여", creditCard: "신용카드", debitCash: "체크카드·현금영수증", marketTransit: "전통시장·대중교통", culture: "도서·공연·영화·헬스장·수영장 등(문화체육)", medical: "의료비", insurance: "보장성보험료", pension: "연금저축", irp: "IRP", education: "교육비", donation: "일반기부금", hometownDonation: "고향사랑기부금", rent: "월세", cheongyak: "주택청약" };
 function loadPdfJs() {
   return new Promise((resolve, reject) => {
     if (window.pdfjsLib) return resolve(window.pdfjsLib);
