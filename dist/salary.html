@@ -71,7 +71,12 @@
   .spectrum-track { position: relative; height: 10px; margin-top: 7px; border-radius: 999px; background: #E4E0D7; }
   .spectrum-track::before { content: ""; position: absolute; left: 0; top: 0; height: 100%; width: var(--pin, 30%); border-radius: 999px; background: #0D6B52; }
   .spectrum-pin { position: absolute; top: 50%; width: 18px; height: 18px; border-radius: 50%; background: #FFFFFF; border: 5px solid #0D6B52; transform: translate(-50%, -50%); left: var(--pin, 30%); }
-  .spectrum-ticks { display: flex; justify-content: space-between; padding: 0 9%; margin-top: 7px; color: #525866; font-size: 10px; font-weight: 700; }
+  .spectrum-ticks { position: relative; height: 16px; margin-top: 7px; color: #525866; font-size: 10px; font-weight: 700; line-height: 16px; }
+  .spectrum-ticks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+  .spectrum-ticks span:nth-child(1) { left: 10%; }
+  .spectrum-ticks span:nth-child(2) { left: 30%; }
+  .spectrum-ticks span:nth-child(3) { left: 50%; }
+  .spectrum-ticks span:nth-child(4) { left: 70%; }
   .grade-scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 16px; }
   .grade-scale span { display: flex; align-items: center; justify-content: center; height: 36px; border-radius: 6px; border: 1px solid #D9D5CC; background: #FFFFFF; color: #525866; font-size: 14px; font-weight: 800; }
   .grade-scale span.on { border-color: #0D6B52; background: #0D6B52; color: #FFFFFF; }
@@ -92,6 +97,17 @@
   .share-row .btn-save { background: #111318; color: #FFFFFF; }
   .share-row .btn-share { background: #FFFFFF; color: #111318; border: 1.5px solid #111318; }
   .share-status { min-height: 18px; margin-top: 6px; color: #525866; font-size: 12px; text-align: center; }
+  .img-modal { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(17,19,24,0.86); overflow-y: auto; }
+  .img-modal-panel { position: relative; width: 100%; max-width: 420px; margin: auto; background: #FFFFFF; border-radius: 14px; padding: 20px 14px 14px; text-align: center; }
+  .img-modal-close { position: absolute; top: 8px; right: 8px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #F5F3EE; color: #111318; font-family: inherit; font-size: 15px; font-weight: 800; line-height: 1; cursor: pointer; }
+  .img-modal-title { padding: 0 40px; color: #111318; font-size: 17px; font-weight: 900; letter-spacing: -0.3px; }
+  .img-modal-shot { margin-top: 12px; }
+  .img-modal-shot img { display: block; width: 100%; height: auto; border: 1px solid #D9D5CC; border-radius: 8px; -webkit-touch-callout: default; }
+  .img-modal-note { margin-top: 10px; color: #525866; font-size: 12px; line-height: 1.55; }
+  .img-modal-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .img-modal-actions button, .img-modal-actions a { flex: 1 1 0; display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 10px; padding: 0 10px; font-family: inherit; font-size: 13.5px; font-weight: 800; text-decoration: none; cursor: pointer; }
+  .img-modal-copy { border: 1.5px solid #111318; background: #FFFFFF; color: #111318; }
+  .img-modal-chrome { border: 0; background: #0D6B52; color: #FFFFFF; }
   .cta-net { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 10px; }
   .cta-home { display: block; text-align: center; background: #0D6B52; color: #FFFFFF; font-size: 15.5px; font-weight: 800; letter-spacing: -0.2px; text-decoration: none; padding: 15px 12px; border-radius: 10px; }
   .cta-yearend { display: block; text-align: center; border: 1px solid #C8C3B8; background: #FFFFFF; color: #111318; font-size: 14px; font-weight: 800; text-decoration: none; padding: 12px; border-radius: 10px; }
@@ -120,7 +136,7 @@
         <span class="unit" aria-hidden="true">만원</span>
       </div>
       <p class="hint" id="salaryHint">만원으로 적거나 원으로 적어도 돼요. 예: 5000 · 5천 · 1억</p>
-      <div class="chips presets" role="group" aria-label="빠른 연봉 선택"><button type="button" class="chip" data-salary="3000">3천</button><button type="button" class="chip" data-salary="4000">4천</button><button type="button" class="chip" data-salary="5000">5천</button><button type="button" class="chip" data-salary="6000">6천</button><button type="button" class="chip" data-salary="8000">8천</button><button type="button" class="chip" data-salary="10000">1억</button><button type="button" class="chip" data-salary="15000">1.5억</button></div>
+      <div class="chips presets" role="group" aria-label="빠른 연봉 선택"><button type="button" class="chip" data-salary="3000" aria-pressed="false">3천</button><button type="button" class="chip" data-salary="4000" aria-pressed="false">4천</button><button type="button" class="chip" data-salary="5000" aria-pressed="false">5천</button><button type="button" class="chip" data-salary="6000" aria-pressed="false">6천</button><button type="button" class="chip" data-salary="8000" aria-pressed="false">8천</button><button type="button" class="chip" data-salary="10000" aria-pressed="false">1억</button><button type="button" class="chip" data-salary="15000" aria-pressed="false">1.5억</button></div>
       <span class="field-lbl second">나이대 <span class="opt">(선택 · 기본 전체)</span></span>
       <div class="chips" role="group" aria-label="나이대 선택"><button type="button" class="chip age-chip active" data-age="all" aria-pressed="true">전체</button><button type="button" class="chip age-chip" data-age="20" aria-pressed="false">20대</button><button type="button" class="chip age-chip" data-age="30" aria-pressed="false">30대</button><button type="button" class="chip age-chip" data-age="40" aria-pressed="false">40대</button><button type="button" class="chip age-chip" data-age="50" aria-pressed="false">50대+</button></div>
       <button type="submit" class="btn-primary" id="submitBtn">내 월급 성적표 보기 →</button>
@@ -183,6 +199,18 @@
     <p class="srcline">출처: 국세청 「근로소득 연말정산 신고 현황Ⅳ」·「근로소득 백분위(천분위) 자료」 2024년 귀속(2026.2 공개) · 국가데이터처 「2024년 임금근로일자리 소득(보수) 결과」 2026.2.23 발표(2024년 12월 기준). 전체는 국세청 총급여 기준(약 2,108만 명), 나이대는 국가데이터처 12월 월 보수를 연봉으로 환산해 비교했고 50대+는 50대(50~59세) 분포 기준입니다. 구간 사이 값은 선형 보간 추정입니다.</p>
   </section>
 </main>
+<div class="img-modal" id="imgModal" role="dialog" aria-modal="true" aria-labelledby="imgModalTitle" hidden>
+  <div class="img-modal-panel">
+    <button type="button" class="img-modal-close" id="imgModalClose" aria-label="닫기">✕</button>
+    <p class="img-modal-title" id="imgModalTitle">이미지를 길게 눌러 저장하세요</p>
+    <div class="img-modal-shot"><img id="imgModalImg" alt="월급 성적표 공유 카드"></div>
+    <p class="img-modal-note" id="imgModalNote">이 브라우저에선 자동 저장이 막혀 있어요. 위 이미지를 길게 눌러 사진에 저장해 주세요.</p>
+    <div class="img-modal-actions">
+      <button type="button" class="img-modal-copy" id="imgModalCopy">링크 복사</button>
+      <a class="img-modal-chrome" id="imgModalChrome" href="#" hidden>Chrome으로 열기</a>
+    </div>
+  </div>
+</div>
 <canvas id="cardCanvas" width="1080" height="1350" hidden aria-hidden="true"></canvas>
 <script src="/tax_calc.js"></script>
 <script src="/salary_report.js"></script>
