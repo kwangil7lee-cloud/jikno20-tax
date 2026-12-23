@@ -59,6 +59,32 @@ class YearEndPageTest(unittest.TestCase):
         self.assertIn("https://m.blog.naver.com/pois85", self.html)
         self.assertIn("https://t.me/jikno20_radar", self.html)
 
+    def test_2026_labels_and_hints(self):
+        # 2026년 귀속 TOP 3 문구·라벨·FAQ 보강(계산 로직 무변경)
+        self.assertIn("도서·공연·영화·헬스장·수영장 등(문화체육)", self.html)
+        self.assertIn('culture: "도서·공연·영화·헬스장·수영장 등(문화체육)"', self.html)
+        self.assertIn("2026년 1~12월 결제분 전체에 적용", self.html)
+        self.assertIn("강습비·입회금 제외·구분 불가 시 50%", self.html)
+        self.assertIn("주말부부가 각자 공제하는 경우에도 부부 합산 연 1,000만원 한도", self.html)
+        self.assertIn("배우자 총급여 8,000만원 이하", self.html)
+        self.assertIn("3자녀 이상은 100㎡ 이하까지 완화", self.html)
+        self.assertIn("지방소득세 포함 실질 44%", self.html)
+        self.assertIn("만 9세 미만·초2 이하 예능학원·체육시설 수강료", self.html)
+        self.assertIn("대학생 교육비 자녀 소득요건은 폐지", self.html)
+
+    def test_2026_schedule_and_changes_faq(self):
+        self.assertIn("2026년 귀속 연말정산 핵심 일정은?", self.html)
+        self.assertIn("12/31(목) 연금저축·IRP·고향사랑·혼인신고 마감", self.html)
+        self.assertIn("2027-01-15(금) 간소화 개통", self.html)
+        self.assertIn("01-19(화) 일괄제공 동의 마감", self.html)
+        self.assertIn("01-20~22 회사 일괄제공 순차 제공", self.html)
+        self.assertIn("무주택확인서 2월 말(1/20 이후 제출 시 간소화 미표시)", self.html)
+        self.assertIn("보육수당은 6세 이하 자녀 1인당 월 20만원", self.html)
+        self.assertIn("혼인세액공제는 2026.12.31 혼인신고분까지 1인 50만원(계산기 미포함)", self.html)
+        self.assertIn("대중교통 40% 공제는 2026년 사용분까지", self.html)
+        self.assertIn("생산직 야간·연장·휴일수당 비과세 대상은 월정액 260만·직전 총급여 3,700만원 이하", self.html)
+        self.assertIn("비과세 한도는 연 240만원 유지", self.html)
+
 
 class DetailPageTest(unittest.TestCase):
     def test_isa_transfer_credit_is_tax_credit_not_eligible_base(self):
