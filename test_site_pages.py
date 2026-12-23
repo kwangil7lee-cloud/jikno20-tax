@@ -380,6 +380,77 @@ class SalaryReportPageTest(unittest.TestCase):
         self.assertIn("./?utm_source=salary&utm_campaign=salary_report", js)
         self.assertIn("taxCalc.calculate({ salary: salaryMan })", js)
 
+    def test_spectrum_ticks_are_placed_at_true_percent_coordinates(self):
+        # 10/30/50/70% 라벨은 트랙의 같은 퍼센트 지점(왼쪽 10%·30%·50%·70%)에 놓여야 한다.
+        # (flex space-between 이면 핀 46%가 40% 자리처럼 어긋나 보인다)
+        css = self.html[self.html.index(".spectrum-ticks {"):]
+        css = css[: css.index("}") + 1]
+        self.assertIn("position: relative", css)
+        self.assertNotIn("justify-content", css)
+        self.assertNotIn("space-between", css)
+        self.assertIn(".spectrum-ticks span { position: absolute;", self.html)
+        self.assertIn("transform: translateX(-50%)", self.html)
+        for pct in (10, 30, 50, 70):
+            self.assertIn(f"left: {pct}%;", self.html)
+        self.assertIn(
+            '<div class="spectrum-ticks"><span>10%</span><span>30%</span><span>50%</span><span>70%</span></div>',
+            self.html,
+        )
+        js = open("salary_report.js", encoding="utf-8").read()
+        self.assertIn("SPECTRUM_TICKS = [10, 30, 50, 70]", js)
+        self.assertIn("spectrumTickX(SPECTRUM_TICKS[ti], PAD, GW)", js)
+
+    def test_inapp_image_modal_markup(self):
+        # 인앱 WebView: PNG Data URL을 띄워 길게 눌러 저장 + 링크 복사 + (Android) Chrome으로 열기
+        for el_id in ("imgModal", "imgModalImg", "imgModalNote", "imgModalCopy", "imgModalChrome", "imgModalClose"):
+            self.assertIn(f'id="{el_id}"', self.html)
+        self.assertIn('role="dialog"', self.html)
+        self.assertIn("이미지를 길게 눌러 저장하세요", self.html)
+        self.assertIn(">링크 복사</button>", self.html)
+        self.assertIn(">Chrome으로 열기</a>", self.html)
+        self.assertIn("id=\"imgModal\"", self.html)
+        self.assertRegex(self.html, r'<div class="img-modal" id="imgModal"[^>]*hidden>')
+        self.assertRegex(self.html, r'<a class="img-modal-chrome" id="imgModalChrome"[^>]*hidden>')
+
+    def test_inapp_save_share_logic(self):
+        js = open("salary_report.js", encoding="utf-8").read()
+        # 인앱 WebView 감지 정규식
+        self.assertIn("Barcelona|Threads|Instagram|KAKAOTALK|FB_IAB|FBAN|FBAV|Line|NAVER|; wv\\)", js)
+        self.assertIn("function isInAppBrowser", js)
+        self.assertIn("function buildChromeIntentUrl", js)
+        self.assertIn('"intent://" + u + "#Intent;scheme=https;package=com.android.chrome;end"', js)
+        # 거짓 성공 문구 제거 — 일반 브라우저는 '다운로드를 시작했어요.'
+        self.assertNotIn("이미지를 저장했어요", js)
+        self.assertNotIn("이미지를 저장했어요", self.html)
+        self.assertIn("다운로드를 시작했어요.", js)
+        self.assertIn("이 브라우저에선 바로 공유가 막혀 있어 링크를 복사했어요. 이미지를 길게 눌러 저장해 주세요.", js)
+        # 공유 3단계 폴백: 파일 → 텍스트+링크 → 자동 복사 + 길게 누르기 모달, AbortError는 조용히 무시
+        self.assertIn("nav.canShare({ files: [file] })", js)
+        self.assertIn('nav.share({ title: "월급 성적표", text: text, url: SITE_URL })', js)
+        self.assertIn("function copyText", js)
+        self.assertIn('doc.execCommand("copy")', js)
+        self.assertIn('err.name === "AbortError"', js)
+        self.assertIn('if (mode === "aborted") return;', js)
+        # 모달 닫기: 닫기 버튼·배경 탭·ESC
+        self.assertIn('ev.key === "Escape"', js)
+        self.assertIn("ev.target === imgModal", js)
+
+    def test_preset_chips_only_fill_input_without_auto_submit(self):
+        # 프리셋 칩을 누르면 연봉 입력칸 값과 활성 표시만 바꾼다 — 결과는 제출 버튼/Enter로만.
+        for s in (3000, 4000, 5000, 6000, 8000, 10000, 15000):
+            self.assertIn(f'data-salary="{s}" aria-pressed="false"', self.html)
+        js = open("salary_report.js", encoding="utf-8").read()
+        start = js.index('var presets = doc.querySelectorAll(".chips [data-salary]");')
+        block = js[start : js.index("if (input) {", start)]
+        self.assertIn("input.value = String(s);", block)
+        self.assertIn('classList.toggle("active"', block)
+        self.assertIn('setAttribute("aria-pressed"', block)
+        self.assertNotIn("submitSalary()", block)
+        self.assertNotIn("renderReport(", block)
+        # 제출은 form submit(버튼 클릭·Enter)에서만 일어난다
+        self.assertEqual(js.count("submitSalary();"), 1)
+        self.assertIn('form.addEventListener("submit"', js)
+
 
 class SalaryBuildTest(unittest.TestCase):
     """build_tax_site.main()이 dist/salary.html·salary_report.js·sitemap·index 링크를 만든다."""

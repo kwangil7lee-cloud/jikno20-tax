@@ -24,6 +24,11 @@
   var GRADE_CUTS = { S: 5, A: 15, B: 35, C: 60 };
   var CANVAS_W = 1080;
   var CANVAS_H = 1350;
+  // 스펙트럼 눈금(%) — DOM 라벨과 Canvas 라벨이 같은 좌표(pct%)에 찍힌다.
+  var SPECTRUM_TICKS = [10, 30, 50, 70];
+  // 인앱 WebView(Threads·Instagram·카카오톡·네이버·라인·FB·Android wv)는
+  // <a download>(blob:/data:)와 navigator.share({ files })를 조용히 막는다.
+  var IN_APP_UA_RE = /Barcelona|Threads|Instagram|KAKAOTALK|FB_IAB|FBAN|FBAV|Line|NAVER|; wv\)/i;
 
   // 라이트 페이퍼 에디토리얼 팔레트 — 내집컷(다크 네이비·골드)과 완전 분리
   var PALETTE = {
@@ -411,15 +416,14 @@
     ctx.lineWidth = 7;
     ctx.strokeStyle = P.green;
     ctx.stroke();
-    // 눈금
+    // 눈금 — 트랙 좌표(PAD + GW * pct%)에 라벨 중심을 그대로 맞춘다(중앙 정렬)
     ctx.font = canvasFont(700, 20);
     ctx.textAlign = "center";
-    var ticks = [10, 30, 50, 70];
-    for (var ti = 0; ti < ticks.length; ti++) {
-      var tx = PAD + GW * (ticks[ti] / 100);
+    for (var ti = 0; ti < SPECTRUM_TICKS.length; ti++) {
+      var tx = spectrumTickX(SPECTRUM_TICKS[ti], PAD, GW);
       ctx.fillStyle = P.ink2;
       ctx.fillRect(tx - 1, gy + gh + 10, 2, 12);
-      ctx.fillText(ticks[ti] + "%", tx, gy + gh + 52);
+      ctx.fillText(SPECTRUM_TICKS[ti] + "%", tx, gy + gh + 52);
     }
 
     // 8) 등급 눈금 S~D — 라이트 세그먼트
@@ -506,7 +510,80 @@
     return canvas;
   }
 
+  // 스펙트럼 눈금 라벨 중심 x — 트랙 왼쪽(trackX)부터 너비(trackW)의 tick% 지점
+  function spectrumTickX(tickPct, trackX, trackW) {
+    return trackX + trackW * (Number(tickPct) / 100);
+  }
+
   // ── 저장·공유 ───────────────────────────────────────────────────────────
+  function isInAppBrowser(ua) {
+    var s = ua == null ? ((global.navigator && global.navigator.userAgent) || "") : String(ua);
+    return IN_APP_UA_RE.test(s);
+  }
+
+  function isAndroid(ua) {
+    var s = ua == null ? ((global.navigator && global.navigator.userAgent) || "") : String(ua);
+    return /Android/i.test(s);
+  }
+
+  // Android Chrome 직행 intent — 인앱 WebView 안에서 같은 주소를 Chrome 앱으로 연다.
+  function buildChromeIntentUrl(url) {
+    var u = String(url || SITE_URL).replace(/^https?:\/\//i, "");
+    return "intent://" + u + "#Intent;scheme=https;package=com.android.chrome;end";
+  }
+
+  function canvasToDataUrl(canvas) {
+    try {
+      if (canvas && typeof canvas.toDataURL === "function") {
+        var url = canvas.toDataURL("image/png");
+        return url && url.indexOf("data:image") === 0 ? url : "";
+      }
+    } catch (e) { /* 캔버스 오염 등 */ }
+    return "";
+  }
+
+  function isAbortError(err) {
+    return !!(err && (err.name === "AbortError" || err.code === 20));
+  }
+
+  // 클립보드 복사: navigator.clipboard.writeText → 실패/미지원 시 hidden textarea + execCommand("copy")
+  function copyText(text, nav, doc) {
+    nav = nav || global.navigator || {};
+    doc = doc || global.document;
+    var s = String(text == null ? "" : text);
+    var execCopy = function () {
+      if (!doc || !doc.body || typeof doc.createElement !== "function") return false;
+      var ta = null;
+      try {
+        ta = doc.createElement("textarea");
+        ta.value = s;
+        ta.setAttribute("readonly", "");
+        if (ta.style) { ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0"; }
+        doc.body.appendChild(ta);
+        if (typeof ta.focus === "function") ta.focus();
+        if (typeof ta.select === "function") ta.select();
+        if (typeof ta.setSelectionRange === "function") ta.setSelectionRange(0, s.length);
+        var ok = !!(typeof doc.execCommand === "function" && doc.execCommand("copy"));
+        if (typeof ta.remove === "function") ta.remove();
+        else if (typeof doc.body.removeChild === "function") doc.body.removeChild(ta);
+        return ok;
+      } catch (e) {
+        try { if (ta && typeof ta.remove === "function") ta.remove(); } catch (e2) { /* noop */ }
+        return false;
+      }
+    };
+    var clip = nav && nav.clipboard && typeof nav.clipboard.writeText === "function" ? nav.clipboard : null;
+    if (clip) {
+      var p = null;
+      try { p = clip.writeText(s); } catch (e) { p = null; }
+      if (p && typeof p.then === "function") {
+        return Promise.resolve(p).then(function () { return true; }, function () { return execCopy(); });
+      }
+      if (p !== null) return Promise.resolve(true);
+    }
+    return Promise.resolve(execCopy());
+  }
+
   function canvasToBlob(canvas) {
     return new Promise(function (resolve, reject) {
       if (canvas.toBlob) {
@@ -536,21 +613,63 @@
     });
   }
 
+  // 공유 3단계 폴백 — 반환 mode:
+  //   "shared"      파일(PNG) 포함 공유 성공
+  //   "shared-text" 텍스트+링크 공유 성공
+  //   "copied"      공유가 막혀/미지원이라 공유 문구+링크를 클립보드에 복사(→ PNG 길게 누르기 안내)
+  //   "copy-failed" 복사까지 실패(→ PNG 길게 누르기 안내는 그대로)
+  //   "aborted"     사용자가 공유 창을 스스로 취소(AbortError) — 아무 안내도 하지 않는다
+  function attemptShare(fn) {
+    var p;
+    try { p = fn(); } catch (e) {
+      return Promise.resolve(isAbortError(e) ? "abort" : "fail");
+    }
+    return Promise.resolve(p).then(function () { return "ok"; }, function (err) {
+      return isAbortError(err) ? "abort" : "fail";
+    });
+  }
+
+  function copyFallback(text, nav, doc) {
+    return copyText(text, nav, doc).then(function (ok) { return ok ? "copied" : "copy-failed"; });
+  }
+
+  function shareTextOrCopy(text, nav, doc) {
+    // 2순위: 텍스트+링크 공유
+    if (nav && typeof nav.share === "function") {
+      return attemptShare(function () {
+        return nav.share({ title: "월급 성적표", text: text, url: SITE_URL });
+      }).then(function (res) {
+        if (res === "ok") return "shared-text";
+        if (res === "abort") return "aborted";
+        return copyFallback(text, nav, doc); // 3순위
+      });
+    }
+    // 3순위: 인앱 WebView·데스크톱 등 Web Share 미지원 → 문구+링크 자동 복사
+    return copyFallback(text, nav, doc);
+  }
+
   function shareOrDownload(canvas, r, nav, doc) {
     nav = nav || global.navigator;
     doc = doc || global.document;
+    var text = buildShareText(r);
     return canvasToBlob(canvas).then(function (blob) {
-      var text = buildShareText(r);
-      if (nav && nav.canShare && typeof File !== "undefined") {
-        var file = new File([blob], fileNameFor(r), { type: "image/png" });
-        if (nav.canShare({ files: [file] })) {
-          return nav.share({ files: [file], title: "월급 성적표", text: text }).then(function () { return "shared"; });
+      // 1순위: 파일(PNG) 포함 공유
+      if (nav && typeof nav.share === "function" && typeof nav.canShare === "function" && typeof File !== "undefined" && blob) {
+        var file = null;
+        try { file = new File([blob], fileNameFor(r), { type: "image/png" }); } catch (e) { file = null; }
+        var canFiles = false;
+        try { canFiles = !!file && !!nav.canShare({ files: [file] }); } catch (e2) { canFiles = false; }
+        if (canFiles) {
+          return attemptShare(function () {
+            return nav.share({ files: [file], title: "월급 성적표", text: text });
+          }).then(function (res) {
+            if (res === "ok") return "shared";
+            if (res === "abort") return "aborted";
+            return shareTextOrCopy(text, nav, doc);
+          });
         }
       }
-      if (nav && nav.share) {
-        return nav.share({ title: "월급 성적표", text: text, url: SITE_URL }).then(function () { return "shared-text"; });
-      }
-      return downloadCard(canvas, r, doc);
+      return shareTextOrCopy(text, nav, doc);
     });
   }
 
@@ -561,6 +680,7 @@
     var doc = opts.document || global.document;
     if (!doc || !stats) return null;
     var taxCalc = opts.taxCalc || global.TaxCalc;
+    var nav = opts.navigator || global.navigator || {};
     var $ = function (id) { return doc.getElementById(id); };
     var state = { salary: 0, age: "all", amounts: false, report: null };
 
@@ -573,6 +693,57 @@
     var amountsBox = $("amountsBox");
     var amountsToggle = $("amountsToggle");
     var shareStatus = $("shareStatus");
+    // 인앱 WebView용 PNG 길게 누르기 미리보기 모달
+    var imgModal = $("imgModal");
+    var imgModalImg = $("imgModalImg");
+    var imgModalNote = $("imgModalNote");
+    var imgModalCopy = $("imgModalCopy");
+    var imgModalChrome = $("imgModalChrome");
+    var imgModalClose = $("imgModalClose");
+    var copyResetTimer = null;
+
+    function closeImageModal() {
+      if (!imgModal) return;
+      imgModal.hidden = true;
+      if (imgModalImg && typeof imgModalImg.removeAttribute === "function") imgModalImg.removeAttribute("src");
+    }
+
+    function openImageModal(dataUrl, note) {
+      if (!imgModal || !dataUrl) return false;
+      if (imgModalImg) imgModalImg.src = dataUrl;
+      if (imgModalNote) imgModalNote.textContent = note || "이미지를 길게 눌러 저장하세요.";
+      if (imgModalChrome) {
+        var android = isAndroid(nav && nav.userAgent);
+        imgModalChrome.hidden = !android;
+        if (android) imgModalChrome.setAttribute("href", buildChromeIntentUrl(SITE_URL));
+      }
+      if (imgModalCopy) imgModalCopy.textContent = "링크 복사";
+      imgModal.hidden = false;
+      return true;
+    }
+
+    if (imgModalClose) imgModalClose.addEventListener("click", closeImageModal);
+    if (imgModal) {
+      imgModal.addEventListener("click", function (ev) {
+        if (ev && ev.target === imgModal) closeImageModal(); // 배경 탭 닫기
+      });
+    }
+    if (typeof doc.addEventListener === "function") {
+      doc.addEventListener("keydown", function (ev) {
+        if (ev && ev.key === "Escape" && imgModal && !imgModal.hidden) closeImageModal();
+      });
+    }
+    if (imgModalCopy) {
+      imgModalCopy.addEventListener("click", function () {
+        copyText(SITE_URL, nav, doc).then(function (ok) {
+          imgModalCopy.textContent = ok ? "링크를 복사했어요" : "복사에 실패했어요";
+          if (typeof clearTimeout === "function" && copyResetTimer) clearTimeout(copyResetTimer);
+          if (typeof setTimeout === "function") {
+            copyResetTimer = setTimeout(function () { imgModalCopy.textContent = "링크 복사"; }, 1800);
+          }
+        });
+      });
+    }
 
     function setChipActive(list, attr, value) {
       for (var i = 0; i < list.length; i++) {
@@ -647,9 +818,12 @@
           var s = Number(btn.getAttribute("data-salary")) || 0;
           if (!s) return;
           input.value = String(s);
-          for (var k = 0; k < presets.length; k++) presets[k].classList.toggle("active", presets[k] === btn);
-          // 빠른 프리셋은 누르면 바로 성적표까지 보여 준다
-          submitSalary();
+          if (errorEl) errorEl.hidden = true;
+          for (var k = 0; k < presets.length; k++) {
+            presets[k].classList.toggle("active", presets[k] === btn);
+            presets[k].setAttribute("aria-pressed", presets[k] === btn ? "true" : "false");
+          }
+          // 프리셋은 입력칸 값만 채운다 — 결과는 '내 월급 성적표 보기 →'(또는 Enter)로만 연다
         });
       })(presets[pi]);
     }
@@ -696,10 +870,23 @@
       saveBtn.addEventListener("click", function () {
         var c = ensureCanvas();
         if (!c) return;
+        // 인앱 WebView(<a download> silent fail) — 절대 "저장했어요"라고 하지 않고 PNG를 띄워 길게 눌러 저장하게 한다.
+        if (isInAppBrowser(nav && nav.userAgent)) {
+          var dataUrl = canvasToDataUrl(c);
+          if (openImageModal(dataUrl, "이 브라우저에선 자동 저장이 막혀 있어요. 위 이미지를 길게 눌러 사진에 저장해 주세요.")) {
+            if (shareStatus) shareStatus.textContent = "";
+          } else if (shareStatus) {
+            shareStatus.textContent = "이미지를 만들지 못했어요. 잠시 후 다시 시도해 주세요.";
+          }
+          return;
+        }
         downloadCard(c, state.report, doc).then(function () {
-          if (shareStatus) shareStatus.textContent = "이미지를 저장했어요.";
+          if (shareStatus) shareStatus.textContent = "다운로드를 시작했어요.";
         }).catch(function () {
-          if (shareStatus) shareStatus.textContent = "이미지 저장에 실패했어요.";
+          var fallback = canvasToDataUrl(c);
+          if (!openImageModal(fallback, "다운로드가 막혀 있어요. 위 이미지를 길게 눌러 사진에 저장해 주세요.") && shareStatus) {
+            shareStatus.textContent = "이미지 저장에 실패했어요.";
+          }
         });
       });
     }
@@ -709,8 +896,24 @@
       shareBtn.addEventListener("click", function () {
         var c = ensureCanvas();
         if (!c) return;
-        shareOrDownload(c, state.report, global.navigator, doc).then(function (mode) {
-          if (shareStatus) shareStatus.textContent = mode === "downloaded" ? "이미지를 저장했어요." : "";
+        shareOrDownload(c, state.report, nav, doc).then(function (mode) {
+          if (mode === "aborted") return; // 사용자가 공유 창을 스스로 닫음 — 에러·모달 없음
+          if (mode === "shared" || mode === "shared-text") {
+            if (shareStatus) shareStatus.textContent = "";
+            return;
+          }
+          var copied = mode === "copied";
+          if (shareStatus) {
+            shareStatus.textContent = copied
+              ? "이 브라우저에선 바로 공유가 막혀 있어 링크를 복사했어요. 이미지를 길게 눌러 저장해 주세요."
+              : "이 브라우저에선 바로 공유가 막혀 있어요. 이미지를 길게 눌러 저장해 주세요.";
+          }
+          var shot = canvasToDataUrl(c);
+          if (shot) {
+            openImageModal(shot, copied
+              ? "공유 문구와 링크를 복사했어요. 위 이미지를 길게 눌러 저장한 뒤 공유해 주세요."
+              : "위 이미지를 길게 눌러 저장한 뒤 공유해 주세요.");
+          }
         }).catch(function () {
           if (shareStatus) shareStatus.textContent = "공유를 취소했거나 지원되지 않아요.";
         });
@@ -720,7 +923,9 @@
     return {
       state: state,
       renderReport: renderReport,
-      submitSalary: submitSalary
+      submitSalary: submitSalary,
+      openImageModal: openImageModal,
+      closeImageModal: closeImageModal
     };
   }
 
@@ -737,6 +942,14 @@
     THEMES: THEMES,
     CANVAS_W: CANVAS_W,
     CANVAS_H: CANVAS_H,
+    SPECTRUM_TICKS: SPECTRUM_TICKS,
+    isInAppBrowser: isInAppBrowser,
+    isAndroid: isAndroid,
+    buildChromeIntentUrl: buildChromeIntentUrl,
+    spectrumTickX: spectrumTickX,
+    canvasToDataUrl: canvasToDataUrl,
+    isAbortError: isAbortError,
+    copyText: copyText,
     parseSalaryInput: parseSalaryInput,
     percentile: percentile,
     percentileFromOverall: percentileFromOverall,
