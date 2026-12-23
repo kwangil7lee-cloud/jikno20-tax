@@ -262,7 +262,24 @@ class SalaryReportPageTest(unittest.TestCase):
         self.assertIn('property="og:url" content="https://jikno20-tax.pages.dev/salary"', self.html)
         self.assertIn('property="og:image" content="https://jikno20-tax.pages.dev/og-image.png"', self.html)
         self.assertIn('name="twitter:card" content="summary_large_image"', self.html)
-        self.assertIn('<meta name="theme-color" content="#0D111A">', self.html)
+        self.assertIn('<meta name="theme-color" content="#F5F3EE">', self.html)
+
+    def test_light_paper_editorial_theme(self):
+        # 라이트 페이퍼 에디토리얼: 오프화이트 종이 + 화이트 카드 + 잉크 프레임 + 포레스트 그린 포인트
+        self.assertIn("background: #F5F3EE", self.html)
+        self.assertIn("color: #111318", self.html)
+        self.assertIn("border: 1.5px solid #14171A", self.html)
+        self.assertIn("#0D6B52", self.html)
+        self.assertIn("#E6F2EE", self.html)
+        # 내집컷 다크 네이비·골드 계열과 완전히 분리됐는지(예전 금색·네이비 토큰 없음)
+        for old in ("#0D111A", "#F5CE4E", "#E8CFA0", "#F8E8BC", "linear-gradient(135deg, #F8E8BC"):
+            self.assertNotIn(old, self.html)
+        js = open("salary_report.js", encoding="utf-8").read()
+        self.assertIn('paper: "#F5F3EE"', js)
+        self.assertIn('green: "#0D6B52"', js)
+        self.assertIn('frame: "#14171A"', js)
+        self.assertNotIn("metalGradient", js)
+        self.assertNotIn("#F5CE4E", js)
 
     def test_only_two_inputs_and_presets(self):
         # 입력은 연봉 하나 + 나이대(선택) 하나뿐

@@ -25,19 +25,25 @@
   var CANVAS_W = 1080;
   var CANVAS_H = 1350;
 
-  // 등급별 메탈릭 팔레트 — 내집컷(FLEX_THEMES)과 같은 색 계열
-  var THEMES = {
-    S: { hi: "#FFF7D1", mid: "#F5CE4E", lo: "#B8861B", line: "rgba(245,205,90,0.62)", lineSoft: "rgba(245,205,90,0.26)", sub: "#AB9E80", text2: "#E8DDC2", pillBg: "rgba(245,205,90,0.13)", pillText: "#FCF0CC", pillLine: "rgba(245,205,90,0.50)", bg1: "#1A150A", bg2: "#0C0A06", bg3: "#020203", track: "rgba(245,205,90,0.16)", ink: "#16130A" },
-    A: { hi: "#FBF1D6", mid: "#E4C990", lo: "#A98A4E", line: "rgba(214,196,146,0.52)", lineSoft: "rgba(214,196,146,0.22)", sub: "#8DA3AB", text2: "#D3DEE2", pillBg: "rgba(228,201,144,0.11)", pillText: "#F5EBD3", pillLine: "rgba(228,201,144,0.42)", bg1: "#0D2A33", bg2: "#0A1B2E", bg3: "#050E18", track: "rgba(228,201,144,0.16)", ink: "#16130A" },
-    B: { hi: "#FFFFFF", mid: "#DCE5F2", lo: "#8FA2BE", line: "rgba(190,206,230,0.50)", lineSoft: "rgba(190,206,230,0.22)", sub: "#8E9FBC", text2: "#D6DFEF", pillBg: "rgba(206,218,238,0.10)", pillText: "#EFF4FB", pillLine: "rgba(206,218,238,0.40)", bg1: "#12295C", bg2: "#0C1B40", bg3: "#060D22", track: "rgba(206,218,238,0.16)", ink: "#0D1526" },
-    C: { hi: "#FFE6D6", mid: "#E0A488", lo: "#9E604A", line: "rgba(220,155,128,0.50)", lineSoft: "rgba(220,155,128,0.22)", sub: "#A89489", text2: "#E6D8D0", pillBg: "rgba(224,164,136,0.12)", pillText: "#FBEAE0", pillLine: "rgba(224,164,136,0.42)", bg1: "#2E2522", bg2: "#1D1716", bg3: "#0C0A0A", track: "rgba(224,164,136,0.16)", ink: "#1F110B" },
-    D: { hi: "#F7FAFF", mid: "#C6D0DC", lo: "#7F8C9E", line: "rgba(175,190,206,0.45)", lineSoft: "rgba(175,190,206,0.20)", sub: "#929BAA", text2: "#D9DFE7", pillBg: "rgba(198,208,220,0.10)", pillText: "#EEF2F7", pillLine: "rgba(198,208,220,0.38)", bg1: "#232A35", bg2: "#161B23", bg3: "#0A0D12", track: "rgba(198,208,220,0.15)", ink: "#0B1018" }
+  // 라이트 페이퍼 에디토리얼 팔레트 — 내집컷(다크 네이비·골드)과 완전 분리
+  var PALETTE = {
+    paper: "#F5F3EE",
+    card: "#FFFFFF",
+    ink: "#111318",
+    ink2: "#525866",
+    rule: "#E4E0D7",
+    hair: "#D9D5CC",
+    frame: "#14171A",
+    green: "#0D6B52",
+    sage: "#E6F2EE",
+    sageLine: "#C5DED6"
   };
+  // 등급과 관계없이 담백한 종이 성적표 한 가지 톤으로 통일한다(포인트는 포레스트 그린).
+  var THEMES = { S: PALETTE, A: PALETTE, B: PALETTE, C: PALETTE, D: PALETTE };
 
   function themeFor(grade) {
     return THEMES[grade] || THEMES.D;
   }
-
   // ── 입력 파싱 ────────────────────────────────────────────────────────────
   // "5000" · "5,000" · "5천" · "1억" · "1.5억" · "50,000,000원" → 만원 단위 정수
   function parseSalaryInput(raw) {
@@ -224,7 +230,7 @@
     return "내 월급 성적표 · " + r.grade + "등급 " + r.title + "\n또래 상위 " + r.pctLabel + " (2024 공개 통계 구간 추정)\n" + HOOK + "\n" + SITE_URL;
   }
 
-  // ── Canvas 카드 (1080×1350) ─────────────────────────────────────────────
+  // ── Canvas 카드 (1080×1350) — 라이트 페이퍼 에디토리얼 ─────────────────
   function canvasFont(weight, px) {
     return weight + " " + px + "px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic', sans-serif";
   }
@@ -242,25 +248,6 @@
     ctx.lineTo(x, y + rr);
     ctx.quadraticCurveTo(x, y, x + rr, y);
     ctx.closePath();
-  }
-
-  function hexPath(ctx, cx, cy, rx, ry) {
-    ctx.beginPath();
-    ctx.moveTo(cx, cy - ry);
-    ctx.lineTo(cx + rx, cy - ry / 2);
-    ctx.lineTo(cx + rx, cy + ry / 2);
-    ctx.lineTo(cx, cy + ry);
-    ctx.lineTo(cx - rx, cy + ry / 2);
-    ctx.lineTo(cx - rx, cy - ry / 2);
-    ctx.closePath();
-  }
-
-  function metalGradient(ctx, th, x0, x1) {
-    var g = ctx.createLinearGradient(x0, 0, x1, 0);
-    g.addColorStop(0, th.hi);
-    g.addColorStop(0.48, th.mid);
-    g.addColorStop(1, th.lo);
-    return g;
   }
 
   function fitFont(ctx, text, maxW, weight, px, minPx) {
@@ -289,191 +276,209 @@
     return yy;
   }
 
+  function trackedWidth(ctx, text, spacing) {
+    var w = 0;
+    for (var i = 0; i < text.length; i++) w += ctx.measureText(text.charAt(i)).width + spacing;
+    return w - spacing;
+  }
+
+  function drawTracked(ctx, text, x, y, spacing) {
+    var cx = x;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text.charAt(i);
+      ctx.fillText(ch, cx, y);
+      cx += ctx.measureText(ch).width + spacing;
+    }
+    return cx;
+  }
+
   function drawCard(canvas, r, opts) {
     opts = opts || {};
     var showAmounts = !!opts.amountsVisible;
-    var th = themeFor(r.grade);
-    var W = CANVAS_W, H = CANVAS_H, PAD = 72, X2 = W - 72;
+    var P = PALETTE;
+    var W = CANVAS_W, H = CANVAS_H;
+    var M = 36;             // 종이 여백
+    var PAD = 84;           // 카드 안쪽 좌우
+    var X2 = W - PAD;       // 996
+    var GW = X2 - PAD;      // 912
     canvas.width = W;
     canvas.height = H;
     var ctx = canvas.getContext("2d");
 
-    // 1) 배경 — 딥 네이비 + 등급별 메탈릭 톤
-    var bg = ctx.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, th.bg1);
-    bg.addColorStop(0.55, th.bg2);
-    bg.addColorStop(1, th.bg3);
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
-    var glow = ctx.createRadialGradient(W - 180, 190, 10, W - 180, 190, 520);
-    glow.addColorStop(0, th.pillBg);
-    glow.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = glow;
+    // 1) 종이 바탕 — 따뜻한 오프화이트
+    ctx.fillStyle = P.paper;
     ctx.fillRect(0, 0, W, H);
 
-    // 2) 테두리
-    roundRectPath(ctx, 30, 30, W - 60, H - 60, 40);
-    ctx.strokeStyle = th.line;
+    // 2) 화이트 잉크 프레임 카드 (퍼지 그림자·글로우·그라데이션 없음)
+    roundRectPath(ctx, M, M, W - M * 2, H - M * 2, 28);
+    ctx.fillStyle = P.card;
+    ctx.fill();
+    ctx.strokeStyle = P.frame;
     ctx.lineWidth = 3;
     ctx.stroke();
 
     // 3) 헤더
     ctx.textAlign = "left";
-    ctx.fillStyle = th.sub;
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = P.green;
     ctx.font = canvasFont(800, 24);
-    ctx.fillText("SALARY REPORT · 직노20퍼센트", PAD, 118);
-    ctx.fillStyle = th.text2;
-    ctx.font = canvasFont(900, 34);
-    ctx.fillText("월급 성적표", PAD, 166);
+    drawTracked(ctx, "SALARY REPORT · 직노20퍼센트", PAD, 124, 1.5);
+    ctx.fillStyle = P.ink;
+    ctx.font = canvasFont(900, 38);
+    ctx.fillText("월급 성적표", PAD, 178);
 
-    // 4) 등급 인장(육각형)
-    var sx = W - 148, sy = 150, srx = 76, sry = 84;
-    ctx.save();
-    hexPath(ctx, sx, sy, srx, sry);
-    ctx.fillStyle = "#0B1322";
-    ctx.fill();
-    ctx.strokeStyle = th.line;
-    ctx.lineWidth = 3;
-    ctx.stroke();
+    // 4) 등급 인장 — 에디토리얼 사각 잉크 스탬프
+    var stW = 170, stH = 184, stX = X2 - stW, stY = 78;
+    ctx.fillStyle = P.card;
+    ctx.fillRect(stX, stY, stW, stH);
+    ctx.strokeStyle = P.frame;
+    ctx.lineWidth = 4;
+    ctx.strokeRect(stX + 2, stY + 2, stW - 4, stH - 4);
+    ctx.fillStyle = P.ink2;
+    ctx.font = canvasFont(800, 22);
+    ctx.textAlign = "left";
+    var gradeWordW = trackedWidth(ctx, "GRADE", 3);
+    drawTracked(ctx, "GRADE", stX + (stW - gradeWordW) / 2, stY + 52, 3);
+    ctx.fillStyle = P.green;
+    ctx.font = canvasFont(900, 100);
     ctx.textAlign = "center";
-    ctx.fillStyle = th.mid;
-    ctx.font = canvasFont(900, 18);
-    ctx.fillText("GRADE", sx, sy - 26);
-    ctx.font = canvasFont(900, 70);
-    ctx.fillStyle = metalGradient(ctx, th, sx - 50, sx + 50);
-    ctx.fillText(r.grade, sx, sy + 42);
-    ctx.restore();
+    ctx.fillText(r.grade, stX + stW / 2, stY + stH - 34);
+    ctx.textAlign = "left";
 
     // 5) 칭호 · 기준
-    ctx.textAlign = "left";
-    var titleSize = fitFont(ctx, r.title, X2 - PAD, 900, 96, 56);
+    var titleSize = fitFont(ctx, r.title, GW, 900, 102, 60);
     ctx.font = canvasFont(900, titleSize);
-    ctx.fillStyle = metalGradient(ctx, th, PAD, PAD + 640);
-    ctx.fillText(r.title, PAD, 330);
+    ctx.fillStyle = P.ink;
+    ctx.fillText(r.title, PAD, 362);
 
-    var basisSize = fitFont(ctx, r.basisLabel, X2 - PAD, 600, 27, 18);
+    var basisSize = fitFont(ctx, r.basisLabel, GW, 600, 27, 18);
     ctx.font = canvasFont(600, basisSize);
-    ctx.fillStyle = th.sub;
-    ctx.fillText(r.basisLabel, PAD, 386);
+    ctx.fillStyle = P.ink2;
+    ctx.fillText(r.basisLabel, PAD, 418);
 
-    ctx.strokeStyle = th.lineSoft;
+    ctx.strokeStyle = P.rule;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(PAD, 424);
-    ctx.lineTo(X2, 424);
+    ctx.moveTo(PAD, 456);
+    ctx.lineTo(X2, 456);
     ctx.stroke();
 
     // 6) 또래 상위 %
-    ctx.fillStyle = th.text2;
+    ctx.fillStyle = P.ink2;
     ctx.font = canvasFont(700, 32);
-    ctx.fillText("또래 상위", PAD, 502);
+    ctx.fillText("또래 상위", PAD, 520);
     var pctText = r.pctLabel.replace(/^약\s*/, "");
-    var bigSize = fitFont(ctx, pctText, 640, 900, 120, 72);
+    var bigSize = fitFont(ctx, pctText, 620, 900, 124, 76);
     ctx.font = canvasFont(900, bigSize);
-    ctx.fillStyle = metalGradient(ctx, th, PAD, PAD + 520);
-    ctx.fillText(pctText, PAD, 618);
+    ctx.fillStyle = P.green;
+    ctx.fillText(pctText, PAD, 638);
     var pctW = ctx.measureText(pctText).width;
-    // "구간 추정" 배지
+    // "구간 추정" — 연한 세이지 배지
     var badgeTxt = "구간 추정";
-    ctx.font = canvasFont(800, 24);
+    ctx.font = canvasFont(800, 26);
     var badgeW = ctx.measureText(badgeTxt).width + 34;
-    var bx = PAD + pctW + 26, by = 556;
-    roundRectPath(ctx, bx, by, badgeW, 44, 22);
-    ctx.fillStyle = th.pillBg;
+    var bx = PAD + pctW + 24, by = 574, bh = 48;
+    roundRectPath(ctx, bx, by, badgeW, bh, 8);
+    ctx.fillStyle = P.sage;
     ctx.fill();
-    ctx.strokeStyle = th.pillLine;
+    ctx.strokeStyle = P.sageLine;
     ctx.lineWidth = 2;
     ctx.stroke();
-    ctx.fillStyle = th.pillText;
-    ctx.fillText(badgeTxt, bx + 17, by + 31);
-
-    // 7) 스펙트럼 게이지
-    var gy = 716, gw = X2 - PAD, gh = 18;
-    ctx.fillStyle = th.sub;
-    ctx.font = canvasFont(700, 21);
+    ctx.fillStyle = P.green;
     ctx.textAlign = "left";
-    ctx.fillText("상위 0%", PAD, gy - 16);
+    ctx.fillText(badgeTxt, bx + 17, by + bh - 14);
+
+    // 7) 스펙트럼 게이지 — 포레스트 그린 마커
+    var gy = 746, gh = 20;
+    ctx.fillStyle = P.ink2;
+    ctx.font = canvasFont(700, 22);
+    ctx.textAlign = "left";
+    ctx.fillText("상위 0%", PAD, gy - 18);
     ctx.textAlign = "right";
-    ctx.fillText("하위 100%", X2, gy - 16);
-    roundRectPath(ctx, PAD, gy, gw, gh, gh / 2);
-    ctx.fillStyle = th.track;
+    ctx.fillText("하위 100%", X2, gy - 18);
+    roundRectPath(ctx, PAD, gy, GW, gh, gh / 2);
+    ctx.fillStyle = P.rule;
     ctx.fill();
     var pinPct = Math.max(0.03, Math.min(0.97, (Number(r.pct) || 0) / 100));
-    var pinX = PAD + gw * pinPct;
+    var pinX = PAD + GW * pinPct;
     roundRectPath(ctx, PAD, gy, Math.max(gh, pinX - PAD), gh, gh / 2);
-    ctx.fillStyle = metalGradient(ctx, th, PAD, X2);
+    ctx.fillStyle = P.green;
     ctx.fill();
     ctx.beginPath();
-    ctx.arc(pinX, gy + gh / 2, 20, 0, Math.PI * 2);
-    ctx.fillStyle = "#FFFFFF";
+    ctx.arc(pinX, gy + gh / 2, 21, 0, Math.PI * 2);
+    ctx.fillStyle = P.card;
     ctx.fill();
-    ctx.lineWidth = 5;
-    ctx.strokeStyle = th.bg2;
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = P.green;
     ctx.stroke();
     // 눈금
-    ctx.fillStyle = th.sub;
-    ctx.font = canvasFont(600, 19);
+    ctx.font = canvasFont(700, 20);
     ctx.textAlign = "center";
     var ticks = [10, 30, 50, 70];
     for (var ti = 0; ti < ticks.length; ti++) {
-      var tx = PAD + gw * (ticks[ti] / 100);
-      ctx.fillRect(tx - 1, gy + gh + 10, 2, 10);
-      ctx.fillText(ticks[ti] + "%", tx, gy + gh + 46);
+      var tx = PAD + GW * (ticks[ti] / 100);
+      ctx.fillStyle = P.ink2;
+      ctx.fillRect(tx - 1, gy + gh + 10, 2, 12);
+      ctx.fillText(ticks[ti] + "%", tx, gy + gh + 52);
     }
 
-    // 8) 등급 눈금 S~D
-    var scaleY = 816, gap = 12;
-    var cellW = (gw - gap * 4) / 5, cellH = 60;
+    // 8) 등급 눈금 S~D — 라이트 세그먼트
+    var scaleY = 846, gap = 14, cellH = 66;
+    var cellW = (GW - gap * 4) / 5;
     for (var gi = 0; gi < GRADE_ORDER.length; gi++) {
       var g = GRADE_ORDER[gi];
       var gx = PAD + gi * (cellW + gap);
-      roundRectPath(ctx, gx, scaleY, cellW, cellH, 15);
+      roundRectPath(ctx, gx, scaleY, cellW, cellH, 8);
       if (g === r.grade) {
-        ctx.fillStyle = metalGradient(ctx, th, gx, gx + cellW);
+        ctx.fillStyle = P.green;
         ctx.fill();
-        ctx.fillStyle = th.ink;
-        ctx.font = canvasFont(900, 32);
-      } else {
-        ctx.fillStyle = "rgba(255,255,255,0.03)";
-        ctx.fill();
-        ctx.strokeStyle = th.lineSoft;
+        ctx.strokeStyle = P.green;
         ctx.lineWidth = 2;
         ctx.stroke();
-        ctx.fillStyle = th.sub;
-        ctx.font = canvasFont(800, 30);
+        ctx.fillStyle = P.card;
+        ctx.font = canvasFont(900, 36);
+      } else {
+        ctx.fillStyle = P.card;
+        ctx.fill();
+        ctx.strokeStyle = P.hair;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = P.ink2;
+        ctx.font = canvasFont(800, 34);
       }
       ctx.textAlign = "center";
-      ctx.fillText(g, gx + cellW / 2, scaleY + 42);
+      ctx.fillText(g, gx + cellW / 2, scaleY + 45);
     }
     ctx.textAlign = "left";
 
-    // 9) 금액 영역 (금액 숨김 기본)
-    var boxY = 916, boxW = gw, boxH = showAmounts ? 196 : 96;
-    roundRectPath(ctx, PAD, boxY, boxW, boxH, 24);
-    ctx.fillStyle = "rgba(255,255,255,0.05)";
+    // 9) 금액 영역 — 숨김 기본, 세이지 안내 박스
+    var boxY = 946;
+    var boxH = (showAmounts && r.amounts) ? 178 : 96;
+    roundRectPath(ctx, PAD, boxY, GW, boxH, 14);
+    ctx.fillStyle = P.sage;
     ctx.fill();
-    ctx.strokeStyle = th.lineSoft;
+    ctx.strokeStyle = P.sageLine;
     ctx.lineWidth = 2;
     ctx.stroke();
     if (showAmounts && r.amounts) {
-      ctx.fillStyle = th.sub;
-      ctx.font = canvasFont(600, 24);
-      ctx.fillText("월 실수령액 약", PAD + 28, boxY + 46);
-      ctx.fillStyle = th.text2;
-      ctx.font = canvasFont(900, 60);
-      ctx.fillText(formatMan(r.amounts.netMonthly), PAD + 28, boxY + 112);
-      ctx.fillStyle = th.sub;
-      ctx.font = canvasFont(600, 24);
+      ctx.fillStyle = P.green;
+      ctx.font = canvasFont(700, 24);
+      ctx.fillText("월 실수령액 약", PAD + 28, boxY + 38);
+      ctx.fillStyle = P.green;
+      ctx.font = canvasFont(900, 58);
+      ctx.fillText(formatMan(r.amounts.netMonthly), PAD + 28, boxY + 96);
+      ctx.fillStyle = P.ink2;
+      ctx.font = canvasFont(600, 23);
       ctx.fillText(
         "월 세금·4대보험 합계 " + formatMan(r.amounts.totalMonthly) + " · 연봉의 " + r.amounts.rate + "%",
-        PAD + 28, boxY + 152
+        PAD + 28, boxY + 130
       );
       ctx.fillText(
         "4대보험 월 " + formatMan(r.amounts.socialMonthly) + " · 소득세+지방세 월 " + formatMan(r.amounts.taxMonthly),
-        PAD + 28, boxY + 182
+        PAD + 28, boxY + 158
       );
     } else {
-      ctx.fillStyle = th.sub;
+      ctx.fillStyle = P.ink2;
       ctx.font = canvasFont(700, 28);
       ctx.textAlign = "center";
       ctx.fillText("금액은 숨김 · 화면에서 '금액 보기'로 확인", W / 2, boxY + 58);
@@ -481,22 +486,22 @@
     }
 
     // 10) 고지 · 출처 · 주소
-    var ny = boxY + boxH + 46;
-    ctx.fillStyle = th.sub;
-    ctx.font = canvasFont(600, 21);
-    var afterNotice = wrapText(ctx, NOTICE, PAD, ny, gw, 32);
-    ctx.fillText("출처: 국세청 2024년 귀속 총급여 · 국가데이터처 2024년 12월 월 보수", PAD, afterNotice + 36);
+    var ny = boxY + boxH + 34;
+    ctx.fillStyle = P.ink2;
+    ctx.font = canvasFont(600, 20);
+    var afterNotice = wrapText(ctx, NOTICE, PAD, ny, GW, 30);
+    ctx.fillText("출처: 국세청 2024년 귀속 총급여 · 국가데이터처 2024년 12월 월 보수", PAD, afterNotice + 32);
     // 한 줄 훅 — '내 연봉 몇 등'을 넘어 '내 월급으로 뭘 할 수 있는지'를 한 줄로
-    ctx.fillStyle = th.text2;
+    ctx.fillStyle = P.ink;
+    ctx.font = canvasFont(800, 28);
+    ctx.fillText(HOOK, PAD, H - 118);
+    ctx.fillStyle = P.green;
     ctx.font = canvasFont(800, 26);
-    ctx.fillText(HOOK, PAD, H - 122);
-    ctx.fillStyle = th.mid;
-    ctx.font = canvasFont(800, 25);
-    ctx.fillText(SITE_LABEL, PAD, H - 64);
+    ctx.fillText(SITE_LABEL, PAD, H - 62);
     ctx.textAlign = "right";
-    ctx.fillStyle = th.sub;
-    ctx.font = canvasFont(600, 21);
-    ctx.fillText("직노20퍼센트 절세 레이더", X2, H - 64);
+    ctx.fillStyle = P.ink2;
+    ctx.font = canvasFont(600, 20);
+    ctx.fillText("직노20퍼센트 절세 레이더", X2, H - 62);
     ctx.textAlign = "left";
     return canvas;
   }
@@ -596,6 +601,8 @@
       if (pin) {
         var pos = Math.max(3, Math.min(97, r.pct));
         pin.style.left = pos + "%";
+        var track = card.querySelector(".spectrum-track");
+        if (track) track.style.setProperty("--pin", pos + "%");
       }
       if (r.amounts) {
         setText("netMonthly", formatMan(r.amounts.netMonthly));

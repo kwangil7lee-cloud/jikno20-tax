@@ -75,6 +75,13 @@ assert.strictEqual(R.HOOK, "인증 없이 10초 · 내 월급으로 갈 수 있�
 assert.strictEqual(R.SITE_LABEL, "jikno20-tax.pages.dev/salary.html");
 assert.strictEqual(R.SITE_URL, "https://jikno20-tax.pages.dev/salary.html");
 
+// ── 라이트 페이퍼 에디토리얼 캔버스 팔레트 ─────────────────────────────────
+assert.strictEqual(R.THEMES.B.paper, "#F5F3EE");
+assert.strictEqual(R.THEMES.B.card, "#FFFFFF");
+assert.strictEqual(R.THEMES.B.frame, "#14171A");
+assert.strictEqual(R.THEMES.B.green, "#0D6B52");
+assert.strictEqual(R.THEMES.S, R.THEMES.D);
+
 // ── 실수령·세금·4대보험: tax_calc.js(2026년) 재사용 ─────────────────────────
 const a5 = R.buildAmounts(5000, T);
 assert.strictEqual(a5.netMonthly, 352);
