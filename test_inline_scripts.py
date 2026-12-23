@@ -15,6 +15,7 @@ from build_tax_site import (
     calc_salary_metrics,
     render_detail_html,
     render_index_html,
+    render_salary_html,
     render_year_end_html,
 )
 
@@ -58,6 +59,9 @@ class InlineScriptSyntaxTest(unittest.TestCase):
         html = render_detail_html(calc_salary_metrics(5000))
         if inline_scripts(html):
             self.assert_scripts_valid("detail", html)
+
+    def test_salary_inline_script_valid(self):
+        self.assert_scripts_valid("salary", render_salary_html())
 
 
 if __name__ == "__main__":

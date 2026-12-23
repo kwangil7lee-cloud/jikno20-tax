@@ -6,12 +6,18 @@ from build_tax_site import (
     calc_salary_metrics,
     build_year_end_jsonld,
     build_tier_url,
+    build_salary_apt_url,
     normalize_tier_salary,
     render_detail_html,
     render_index_html,
+    render_salary_html,
     render_tier_cta,
     render_year_end_html,
     social_insurance_estimate,
+    SALARY_AGES,
+    SALARY_NOTICE,
+    SALARY_PRESETS,
+    SALARY_STATS,
     TIER_CASH_DEFAULT,
     TIER_CTA_CSS,
 )
@@ -136,6 +142,7 @@ class MobileLayoutTest(unittest.TestCase):
             "index": idx,
             "year-end": render_year_end_html(),
             "detail": render_detail_html(calc_salary_metrics(5000)),
+            "salary": render_salary_html(),
         }
 
     def test_text_size_adjust_and_keep_all(self):
@@ -241,6 +248,176 @@ class TierCtaTest(unittest.TestCase):
         self.assertIn("@media (max-width: 420px)", TIER_CTA_CSS)
         self.assertIn("flex-wrap: wrap", TIER_CTA_CSS)
         self.assertIn("min-width: 0", TIER_CTA_CSS)
+
+
+class SalaryReportPageTest(unittest.TestCase):
+    """월급 성적표(/salary.html) — 2입력·금액 숨김 기본·공식 통계 고지·UTM 링크."""
+
+    def setUp(self):
+        self.html = render_salary_html()
+
+    def test_head_meta_and_og(self):
+        self.assertIn('<link rel="canonical" href="https://jikno20-tax.pages.dev/salary">', self.html)
+        self.assertIn('property="og:title"', self.html)
+        self.assertIn('property="og:url" content="https://jikno20-tax.pages.dev/salary"', self.html)
+        self.assertIn('property="og:image" content="https://jikno20-tax.pages.dev/og-image.png"', self.html)
+        self.assertIn('name="twitter:card" content="summary_large_image"', self.html)
+        self.assertIn('<meta name="theme-color" content="#F5F3EE">', self.html)
+
+    def test_light_paper_editorial_theme(self):
+        # 라이트 페이퍼 에디토리얼: 오프화이트 종이 + 화이트 카드 + 잉크 프레임 + 포레스트 그린 포인트
+        self.assertIn("background: #F5F3EE", self.html)
+        self.assertIn("color: #111318", self.html)
+        self.assertIn("border: 1.5px solid #14171A", self.html)
+        self.assertIn("#0D6B52", self.html)
+        self.assertIn("#E6F2EE", self.html)
+        # 내집컷 다크 네이비·골드 계열과 완전히 분리됐는지(예전 금색·네이비 토큰 없음)
+        for old in ("#0D111A", "#F5CE4E", "#E8CFA0", "#F8E8BC", "linear-gradient(135deg, #F8E8BC"):
+            self.assertNotIn(old, self.html)
+        js = open("salary_report.js", encoding="utf-8").read()
+        self.assertIn('paper: "#F5F3EE"', js)
+        self.assertIn('green: "#0D6B52"', js)
+        self.assertIn('frame: "#14171A"', js)
+        self.assertNotIn("metalGradient", js)
+        self.assertNotIn("#F5CE4E", js)
+
+    def test_only_two_inputs_and_presets(self):
+        # 입력은 연봉 하나 + 나이대(선택) 하나뿐
+        self.assertEqual(self.html.count('<input'), 1)
+        self.assertIn('id="salaryInput"', self.html)
+        self.assertEqual(self.html.count('data-salary="'), len(SALARY_PRESETS))
+        for s, label in SALARY_PRESETS:
+            self.assertIn(f'data-salary="{s}"', self.html)
+            self.assertIn(f'>{label}</button>', self.html)
+        self.assertEqual(self.html.count('data-age="'), 5)
+        for key, label in SALARY_AGES:
+            self.assertIn(f'data-age="{key}"', self.html)
+            self.assertIn(f'>{label}</button>', self.html)
+        # 나이대 선택은 '전체'가 기본 선택
+        self.assertIn('class="chip age-chip active" data-age="all" aria-pressed="true"', self.html)
+
+    def test_amounts_hidden_by_default(self):
+        # 금액 숨김 기본값: 결과 영역·금액 박스 hidden, 토글 aria-pressed=false
+        self.assertIn('id="reportSection" hidden', self.html)
+        self.assertIn('id="amountsBox" hidden', self.html)
+        self.assertIn('data-amounts="off"', self.html)
+        self.assertIn('id="amountsToggle" aria-pressed="false"', self.html)
+        self.assertIn('>금액 보기</button>', self.html)
+        self.assertIn('id="netMonthly"', self.html)
+        self.assertIn('id="deductMonthly"', self.html)
+        self.assertIn('id="deductBreakdown"', self.html)
+        self.assertIn('id="deductRate"', self.html)
+
+    def test_grade_badge_spectrum_and_notice(self):
+        for g in ("S", "A", "B", "C", "D"):
+            self.assertIn(f'data-g="{g}"', self.html)
+        self.assertIn('id="spectrumPin"', self.html)
+        self.assertIn('class="spectrum-track"', self.html)
+        self.assertIn('id="gradeTitle"', self.html)
+        self.assertIn('id="gradeLetterSvg"', self.html)
+        self.assertIn(SALARY_NOTICE, self.html)
+        self.assertIn(
+            "공개 통계(출처·연도 명시) 기반 구간 추정이며 개인·업종별 실제 순위와 다를 수 있습니다",
+            self.html,
+        )
+
+    def test_salary_cta_and_utm_links(self):
+        self.assertEqual(
+            build_salary_apt_url(5000),
+            "https://apt-radar-5gh.pages.dev/?utm_source=salary&utm_campaign=salary_report&inc=5000",
+        )
+        for bad in (0, -100, "", None, "abc", float("nan"), float("inf")):
+            with self.subTest(value=bad):
+                self.assertTrue(build_salary_apt_url(bad).endswith("&inc=0"))
+        self.assertEqual(build_salary_apt_url("6000"),
+                         "https://apt-radar-5gh.pages.dev/?utm_source=salary&utm_campaign=salary_report&inc=6000")
+        self.assertIn("https://apt-radar-5gh.pages.dev/?utm_source=salary&amp;utm_campaign=salary_report&amp;inc=0", self.html)
+        self.assertIn('href="./?utm_source=salary&amp;utm_campaign=salary_report"', self.html)
+        self.assertIn("이 월급으로 갈 수 있는 집 →", self.html)
+        self.assertIn("연말정산 환급액 확인 →", self.html)
+
+    def test_actual_official_stats_are_embedded(self):
+        # 실제 검증된 공식 통계 출처·연도가 화면 하단·스크립트에 명시된다
+        self.assertIn("2024년 귀속", self.html)
+        self.assertIn("2024년 12월", self.html)
+        self.assertIn("국세청", self.html)
+        self.assertIn("국가데이터처", self.html)
+        self.assertIn("2026.2.23", self.html)
+        self.assertIn("50대+", self.html)
+        # 국세청 4-2-4(2024년 귀속) 총급여 구간 경계 비율 + 국가데이터처 2024년 12월 연령대 분포
+        for v in (86.40, 30.03, 22.60, 7.33, 56.55, 40.75):
+            self.assertIn(str(v), self.html)
+        overall = {tuple(p) for p in SALARY_STATS["overall"]["points"]}
+        self.assertIn((5000, 30.03), overall)
+        self.assertIn((6000, 22.60), overall)
+        self.assertIn((10000, 7.33), overall)
+        self.assertEqual(SALARY_STATS["ages"]["20"]["avgMonthly"], 271)
+        self.assertEqual(SALARY_STATS["ages"]["30"]["avgMonthly"], 397)
+        self.assertEqual(SALARY_STATS["ages"]["40"]["avgMonthly"], 469)
+        self.assertEqual(SALARY_STATS["ages"]["50"]["avgMonthly"], 445)
+        for key in ("20", "30", "40", "50"):
+            self.assertAlmostEqual(sum(b[1] for b in SALARY_STATS["ages"][key]["brackets"]), 99.9, delta=0.3)
+
+    def test_positioning_copy_without_competitor_name(self):
+        # 포지셔닝: '내 연봉 몇 등'을 넘어 '내 월급으로 뭘 할 수 있는지' — 인증 없이 10초 · 집·절세 연결
+        self.assertIn("인증 없이 10초", self.html)
+        self.assertIn("내 월급으로 갈 수 있는 집과 절세까지", self.html)
+        self.assertIn('class="report-hook"', self.html)
+        self.assertNotIn("잡브레인", self.html)
+        js = open("salary_report.js", encoding="utf-8").read()
+        self.assertIn('HOOK = "인증 없이 10초 · 내 월급으로 갈 수 있는 집과 절세까지"', js)
+        self.assertNotIn("잡브레인", js)
+
+    def test_scripts_and_watermark(self):
+        self.assertIn('<script src="/tax_calc.js"></script>', self.html)
+        self.assertIn('<script src="/salary_report.js"></script>', self.html)
+        self.assertIn("window.SALARY_STATS =", self.html)
+        js = open("salary_report.js", encoding="utf-8").read()
+        self.assertIn('SITE_LABEL = "jikno20-tax.pages.dev/salary.html"', js)
+        self.assertIn("CANVAS_W = 1080", js)
+        self.assertIn("CANVAS_H = 1350", js)
+        self.assertIn("utm_source=salary&utm_campaign=salary_report", js)
+        self.assertIn("./?utm_source=salary&utm_campaign=salary_report", js)
+        self.assertIn("taxCalc.calculate({ salary: salaryMan })", js)
+
+
+class SalaryBuildTest(unittest.TestCase):
+    """build_tax_site.main()이 dist/salary.html·salary_report.js·sitemap·index 링크를 만든다."""
+
+    def test_main_writes_salary_page_and_sitemap(self):
+        import os
+        import shutil
+        import tempfile
+        import build_tax_site
+
+        repo = os.path.dirname(os.path.abspath(__file__))
+        tmp = tempfile.mkdtemp()
+        try:
+            for name in (
+                "build_tax_site.py", "tax_calc.js", "tier_cta.js", "salary_report.js",
+                "salary_stats.json", "pdf_parse.js", "result_card.js", "og-image.png",
+            ):
+                shutil.copy(os.path.join(repo, name), tmp)
+            old = os.getcwd()
+            os.chdir(tmp)
+            try:
+                build_tax_site.main()
+            finally:
+                os.chdir(old)
+            dist = os.path.join(tmp, "dist")
+            with open(os.path.join(dist, "salary.html"), encoding="utf-8") as f:
+                salary_html = f.read()
+            self.assertIn('id="salaryForm"', salary_html)
+            self.assertTrue(os.path.exists(os.path.join(dist, "salary_report.js")))
+            with open(os.path.join(dist, "sitemap.xml"), encoding="utf-8") as f:
+                sitemap = f.read()
+            self.assertIn("<loc>https://jikno20-tax.pages.dev/salary</loc>", sitemap)
+            with open(os.path.join(dist, "index.html"), encoding="utf-8") as f:
+                index = f.read()
+            self.assertIn('href="/salary.html"', index)
+            self.assertIn("내 월급 성적표 보기 →", index)
+        finally:
+            shutil.rmtree(tmp)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>월급 성적표 — 내 연봉 또래 상위 몇 %, S~D 등급까지 | 직노20퍼센트 절세 레이더</title>
+<meta name="description" content="인증 없이 10초. 연봉과 나이대만 고르면 2024년 공개 통계 기준 또래 상위 %와 S~D 등급, 월 실수령액이 나오고 이 월급으로 갈 수 있는 집과 절세까지 이어집니다. 금액 숨김이 기본입니다.">
+<link rel="canonical" href="https://jikno20-tax.pages.dev/salary">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="직노20퍼센트 절세 레이더">
+<meta property="og:title" content="월급 성적표 — 내 연봉 또래 상위 몇 %? | 직노20퍼센트">
+<meta property="og:description" content="인증 없이 10초. 연봉과 나이대만 고르면 2024년 공개 통계 기준 또래 상위 %와 S~D 등급이 나오고, 이 월급으로 갈 수 있는 집과 절세까지 이어집니다.">
+<meta property="og:url" content="https://jikno20-tax.pages.dev/salary">
+<meta property="og:image" content="https://jikno20-tax.pages.dev/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="월급 성적표 — 내 연봉 또래 상위 몇 %? | 직노20퍼센트">
+<meta name="twitter:description" content="인증 없이 10초. 연봉과 나이대만 고르면 또래 상위 %와 S~D 등급, 이 월급으로 갈 수 있는 집과 절세까지.">
+<meta name="twitter:image" content="https://jikno20-tax.pages.dev/og-image.png">
+<meta name="theme-color" content="#F5F3EE">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  [hidden] { display: none !important; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", "Noto Sans KR", sans-serif; background: #F5F3EE; color: #111318; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+  .topbar { background: #F5F3EE; border-bottom: 1px solid #E4E0D7; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 10; }
+  .brand { color: #111318; text-decoration: none; font-weight: 900; font-size: 15px; white-space: nowrap; letter-spacing: -0.2px; }
+  .brand em { color: #0D6B52; font-style: normal; }
+  .btn-top { background: #FFFFFF; border: 1px solid #C8C3B8; color: #111318; padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 800; text-decoration: none; white-space: nowrap; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 16px 14px 56px; }
+  .hero { background: #FFFFFF; border: 1px solid #D9D5CC; border-radius: 16px; padding: 22px 18px 18px; }
+  .eyebrow { display: inline-block; max-width: 100%; font-size: 10.5px; font-weight: 800; letter-spacing: 1.1px; color: #0D6B52; border-left: 3px solid #0D6B52; padding: 2px 0 2px 8px; margin-bottom: 10px; line-height: 1.35; }
+  h1 { font-size: 32px; font-weight: 900; letter-spacing: -0.8px; line-height: 1.2; color: #111318; }
+  h1 .dot { color: #0D6B52; }
+  .lead { color: #525866; font-size: 13.5px; line-height: 1.6; margin: 8px 0 18px; }
+  .field-lbl { display: block; font-size: 12px; font-weight: 800; letter-spacing: 0.2px; color: #111318; margin-bottom: 6px; }
+  .field-lbl .opt { color: #7A808B; font-weight: 700; }
+  .field-lbl.second { margin-top: 16px; }
+  .input-wrap { position: relative; }
+  .input-wrap input { width: 100%; height: 54px; padding: 0 46px 0 14px; border-radius: 10px; border: 1.5px solid #C8C3B8; background: #FFFFFF; color: #111318; font-size: 20px; font-weight: 900; font-family: inherit; letter-spacing: -0.2px; }
+  .input-wrap input::placeholder { color: #9AA0AB; font-weight: 500; font-size: 14px; letter-spacing: 0; }
+  .input-wrap input:focus { outline: none; border-color: #0D6B52; box-shadow: 0 0 0 3px rgba(13,107,82,0.14); }
+  .input-wrap .unit { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: #525866; font-size: 13px; font-weight: 800; pointer-events: none; }
+  .hint { color: #6A707C; font-size: 11.5px; margin-top: 6px; line-height: 1.5; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+  .chips.presets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .chips.presets .chip { width: 100%; min-width: 0; padding: 0 4px; }
+  .chip { min-height: 38px; padding: 0 13px; border-radius: 8px; border: 1px solid #D9D5CC; background: #FFFFFF; color: #111318; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .chip.active { border-color: #0D6B52; background: #0D6B52; color: #FFFFFF; font-weight: 800; }
+  .btn-primary { display: block; width: 100%; margin-top: 18px; border: none; border-radius: 10px; padding: 15px 12px; font-family: inherit; font-size: 16px; font-weight: 800; letter-spacing: -0.2px; color: #FFFFFF; background: #0D6B52; cursor: pointer; }
+  .btn-primary:active, .cta-home:active { background: #0A5742; }
+  .form-error { margin-top: 10px; color: #B42318; font-size: 12.5px; font-weight: 700; }
+  .hero-foot { margin-top: 16px; padding-top: 12px; border-top: 1px solid #E4E0D7; color: #6A707C; font-size: 11px; line-height: 1.6; }
+  .report { margin-top: 16px; scroll-margin-top: 66px; }
+  .report-card { position: relative; overflow: hidden; background: #FFFFFF; border: 1.5px solid #14171A; border-radius: 16px; padding: 20px 18px 18px; }
+  .rc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .rc-brand { padding-top: 4px; min-width: 0; font-size: 10.5px; font-weight: 800; letter-spacing: 1px; color: #525866; }
+  .rc-seal { flex: 0 0 auto; width: 58px; height: 66px; }
+  .rc-seal svg { display: block; width: 100%; height: 100%; }
+  .seal-top { font-size: 9px; font-weight: 800; fill: #525866; letter-spacing: 1.6px; }
+  .seal-letter { font-size: 36px; font-weight: 900; fill: #0D6B52; }
+  .rc-title { margin-top: 4px; font-size: 30px; font-weight: 900; letter-spacing: -0.7px; line-height: 1.25; color: #111318; }
+  .rc-basis { margin-top: 6px; color: #525866; font-size: 12px; line-height: 1.5; }
+  .rc-main { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+  .rc-main-lbl { font-size: 13px; font-weight: 700; letter-spacing: 0.2px; color: #525866; }
+  .rc-main-num { font-size: 34px; font-weight: 900; letter-spacing: -0.8px; color: #0D6B52; line-height: 1.1; }
+  .rc-main-note { display: inline-block; font-size: 10.5px; font-weight: 800; color: #0D6B52; background: #E6F2EE; border: 1px solid #C5DED6; border-radius: 6px; padding: 2px 8px; }
+  .spectrum { margin-top: 16px; }
+  .spectrum-head { display: flex; justify-content: space-between; color: #525866; font-size: 10.5px; font-weight: 700; }
+  .spectrum-track { position: relative; height: 10px; margin-top: 7px; border-radius: 999px; background: #E4E0D7; }
+  .spectrum-track::before { content: ""; position: absolute; left: 0; top: 0; height: 100%; width: var(--pin, 30%); border-radius: 999px; background: #0D6B52; }
+  .spectrum-pin { position: absolute; top: 50%; width: 18px; height: 18px; border-radius: 50%; background: #FFFFFF; border: 5px solid #0D6B52; transform: translate(-50%, -50%); left: var(--pin, 30%); }
+  .spectrum-ticks { display: flex; justify-content: space-between; padding: 0 9%; margin-top: 7px; color: #525866; font-size: 10px; font-weight: 700; }
+  .grade-scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 16px; }
+  .grade-scale span { display: flex; align-items: center; justify-content: center; height: 36px; border-radius: 6px; border: 1px solid #D9D5CC; background: #FFFFFF; color: #525866; font-size: 14px; font-weight: 800; }
+  .grade-scale span.on { border-color: #0D6B52; background: #0D6B52; color: #FFFFFF; }
+  .rc-amounts { margin-top: 14px; padding: 13px 14px; border-radius: 10px; border: 1px solid #C5DED6; background: #E6F2EE; }
+  .amt-main { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .amt-main span { color: #0D6B52; font-size: 12px; font-weight: 800; }
+  .amt-main strong { font-size: 26px; font-weight: 900; color: #0D6B52; letter-spacing: -0.4px; white-space: nowrap; }
+  .amt-row { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 12.5px; }
+  .amt-row span { color: #4A5A54; }
+  .amt-row strong { color: #111318; font-weight: 800; text-align: right; }
+  .amt-note { margin-top: 8px; color: #5C6B65; font-size: 10.5px; line-height: 1.5; }
+  .toggle-amounts { display: block; width: 100%; margin-top: 14px; min-height: 42px; border-radius: 8px; border: 1px solid #D9D5CC; background: #FFFFFF; color: #111318; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+  .toggle-amounts[aria-pressed="true"] { border-color: #0D6B52; color: #0D6B52; }
+  .rc-notice { margin-top: 14px; padding-top: 12px; border-top: 1px solid #E4E0D7; color: #525866; font-size: 10.5px; line-height: 1.55; }
+  .report-hook { margin-top: 12px; text-align: center; color: #0D6B52; font-size: 12px; font-weight: 800; letter-spacing: -0.2px; }
+  .share-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .share-row button { flex: 1 1 130px; min-height: 46px; border: 0; border-radius: 10px; padding: 0 10px; font-family: inherit; font-weight: 800; font-size: 14px; cursor: pointer; }
+  .share-row .btn-save { background: #111318; color: #FFFFFF; }
+  .share-row .btn-share { background: #FFFFFF; color: #111318; border: 1.5px solid #111318; }
+  .share-status { min-height: 18px; margin-top: 6px; color: #525866; font-size: 12px; text-align: center; }
+  .cta-net { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 10px; }
+  .cta-home { display: block; text-align: center; background: #0D6B52; color: #FFFFFF; font-size: 15.5px; font-weight: 800; letter-spacing: -0.2px; text-decoration: none; padding: 15px 12px; border-radius: 10px; }
+  .cta-yearend { display: block; text-align: center; border: 1px solid #C8C3B8; background: #FFFFFF; color: #111318; font-size: 14px; font-weight: 800; text-decoration: none; padding: 12px; border-radius: 10px; }
+  .srcline { margin-top: 14px; padding-top: 10px; border-top: 1px solid #E4E0D7; color: #6A707C; font-size: 10.5px; line-height: 1.65; }
+  @media (max-width: 380px) {
+    h1 { font-size: 28px; }
+    .rc-title { font-size: 26px; }
+    .rc-main-num { font-size: 30px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">직노20퍼센트 <em>절세 레이더</em></a>
+  <a class="btn-top" href="/year-end">연말정산 환급액 계산기</a>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <span class="eyebrow">SALARY REPORT · 2024 공개 통계</span>
+    <h1>월급 성적표<span class="dot">.</span></h1>
+    <p class="lead">인증 없이 10초 · 연봉과 나이대만 고르면 또래 상위 %와 등급이 나와요. 이 월급으로 갈 수 있는 집과 절세까지 이어서 확인하고, 금액은 기본으로 숨겨 둬요.</p>
+    <form id="salaryForm" novalidate>
+      <label class="field-lbl" for="salaryInput">연봉</label>
+      <div class="input-wrap">
+        <input id="salaryInput" name="salary" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 5000 (만원) 또는 50,000,000원" aria-describedby="salaryHint">
+        <span class="unit" aria-hidden="true">만원</span>
+      </div>
+      <p class="hint" id="salaryHint">만원으로 적거나 원으로 적어도 돼요. 예: 5000 · 5천 · 1억</p>
+      <div class="chips presets" role="group" aria-label="빠른 연봉 선택"><button type="button" class="chip" data-salary="3000">3천</button><button type="button" class="chip" data-salary="4000">4천</button><button type="button" class="chip" data-salary="5000">5천</button><button type="button" class="chip" data-salary="6000">6천</button><button type="button" class="chip" data-salary="8000">8천</button><button type="button" class="chip" data-salary="10000">1억</button><button type="button" class="chip" data-salary="15000">1.5억</button></div>
+      <span class="field-lbl second">나이대 <span class="opt">(선택 · 기본 전체)</span></span>
+      <div class="chips" role="group" aria-label="나이대 선택"><button type="button" class="chip age-chip active" data-age="all" aria-pressed="true">전체</button><button type="button" class="chip age-chip" data-age="20" aria-pressed="false">20대</button><button type="button" class="chip age-chip" data-age="30" aria-pressed="false">30대</button><button type="button" class="chip age-chip" data-age="40" aria-pressed="false">40대</button><button type="button" class="chip age-chip" data-age="50" aria-pressed="false">50대+</button></div>
+      <button type="submit" class="btn-primary" id="submitBtn">내 월급 성적표 보기 →</button>
+      <p class="form-error" id="formError" hidden>연봉을 숫자로 입력해 주세요. (예: 5000)</p>
+    </form>
+    <p class="hero-foot">2024년 공개 통계(국세청 2024년 귀속 · 국가데이터처 2024년 12월)를 바탕으로 구간을 추정하며, 개인·업종별 실제 순위와 다를 수 있어요. 입력한 금액은 브라우저 안에서만 계산되고 저장·전송되지 않아요.</p>
+  </section>
+
+  <section class="report" id="reportSection" hidden aria-live="polite">
+    <article class="report-card" id="reportCard" data-grade="B" data-amounts="off">
+      <div class="rc-top">
+        <div class="rc-brand">SALARY REPORT · 직노20퍼센트</div>
+        <div class="rc-seal" aria-hidden="true">
+          <svg viewBox="0 0 64 72" focusable="false">
+            <rect x="1.5" y="1.5" width="61" height="69" fill="#FFFFFF" stroke="#111318" stroke-width="2"></rect>
+            <text class="seal-top" x="32" y="24" text-anchor="middle">GRADE</text>
+            <text class="seal-letter" id="gradeLetterSvg" x="32" y="57" text-anchor="middle">B</text>
+          </svg>
+        </div>
+      </div>
+      <div class="rc-title" id="gradeTitle">탄탄한 중상위</div>
+      <div class="rc-basis" id="reportBasis">국세청 2024년 귀속 총급여 기준 · 전체 근로자 약 2,108만 명</div>
+      <div class="rc-main">
+        <span class="rc-main-lbl">또래 상위</span>
+        <strong class="rc-main-num" id="topPctLabel">약 23%</strong>
+        <span class="rc-main-note">구간 추정</span>
+      </div>
+      <div class="spectrum" aria-hidden="true">
+        <div class="spectrum-head"><span>상위 0%</span><span>하위 100%</span></div>
+        <div class="spectrum-track"><span class="spectrum-pin" id="spectrumPin" style="left: 23%"></span></div>
+        <div class="spectrum-ticks"><span>10%</span><span>30%</span><span>50%</span><span>70%</span></div>
+      </div>
+      <div class="grade-scale" aria-hidden="true">
+        <span data-g="S">S</span><span data-g="A">A</span><span data-g="B" class="on">B</span><span data-g="C">C</span><span data-g="D">D</span>
+      </div>
+      <div class="rc-amounts" id="amountsBox" hidden>
+        <div class="amt-main"><span>월 실수령액 약</span><strong id="netMonthly">-</strong></div>
+        <div class="amt-row"><span>월 세금·4대보험 합계</span><strong id="deductMonthly">-</strong></div>
+        <div class="amt-row"><span>4대보험 / 소득세+지방세</span><strong id="deductBreakdown">-</strong></div>
+        <div class="amt-row"><span>연봉 대비 공제 비율</span><strong id="deductRate">-</strong></div>
+        <p class="amt-note">2026년 4대보험·근로소득세 기준 · 본인 1인·부양가족 없음(표준세액공제 반영) 추정 · 비과세 식대 제외</p>
+      </div>
+      <button type="button" class="toggle-amounts" id="amountsToggle" aria-pressed="false" aria-controls="amountsBox">금액 보기</button>
+      <p class="rc-notice">공개 통계(출처·연도 명시) 기반 구간 추정이며 개인·업종별 실제 순위와 다를 수 있습니다</p>
+    </article>
+
+    <p class="report-hook">인증 없이 10초 · 내 월급으로 갈 수 있는 집과 절세까지</p>
+
+    <div class="share-row">
+      <button type="button" class="btn-save" id="saveBtn">이미지 저장</button>
+      <button type="button" class="btn-share" id="shareBtn">공유하기</button>
+    </div>
+    <p class="share-status" id="shareStatus" role="status"></p>
+
+    <nav class="cta-net" aria-label="이어서 보기">
+      <a class="cta-home" id="aptCta" href="https://apt-radar-5gh.pages.dev/?utm_source=salary&amp;utm_campaign=salary_report&amp;inc=0" target="_blank" rel="noopener">이 월급으로 갈 수 있는 집 →</a>
+      <a class="cta-yearend" id="yearEndCta" href="./?utm_source=salary&amp;utm_campaign=salary_report">연말정산 환급액 확인 →</a>
+    </nav>
+
+    <p class="srcline">출처: 국세청 「근로소득 연말정산 신고 현황Ⅳ」·「근로소득 백분위(천분위) 자료」 2024년 귀속(2026.2 공개) · 국가데이터처 「2024년 임금근로일자리 소득(보수) 결과」 2026.2.23 발표(2024년 12월 기준). 전체는 국세청 총급여 기준(약 2,108만 명), 나이대는 국가데이터처 12월 월 보수를 연봉으로 환산해 비교했고 50대+는 50대(50~59세) 분포 기준입니다. 구간 사이 값은 선형 보간 추정입니다.</p>
+  </section>
+</main>
+<canvas id="cardCanvas" width="1080" height="1350" hidden aria-hidden="true"></canvas>
+<script src="/tax_calc.js"></script>
+<script src="/salary_report.js"></script>
+<script>window.SALARY_STATS = {"updated": "2026-12-23", "notice": "공개 통계(출처·연도 명시) 기반 구간 추정이며 개인·업종별 실제 순위와 다를 수 있습니다", "sources": [{"org": "국세청", "name": "근로소득 연말정산 신고 현황Ⅳ(과세대상근로소득) · 근로소득 백분위(천분위) 자료", "year": "2024년 귀속(2026.2 공개)", "count": "2,108만 명"}, {"org": "국가데이터처", "name": "2024년 임금근로일자리 소득(보수) 결과", "year": "2026.2.23 발표(2024년 12월 기준)", "count": "임금근로일자리"}], "overall": {"label": "전체 근로자", "basis": "국세청 2024년 귀속 총급여 기준 · 전체 근로자 약 2,108만 명", "median": 3390, "average": 4475, "points": [[0, 100.0], [1000, 86.4], [1500, 80.46], [2000, 74.59], [3000, 56.55], [4000, 40.75], [4500, 34.88], [5000, 30.03], [6000, 22.6], [8000, 13.08], [10000, 7.33], [20000, 0.94], [30000, 0.35], [50000, 0.11], [100000, 0.02]]}, "ages": {"20": {"label": "20대", "basis": "국가데이터처 2024년 12월 · 20대 월 보수 연봉 환산", "avgMonthly": 271, "medianMonthly": {"20~24세": 210, "25~29세": 284}, "brackets": [[85, 13.0], [150, 7.1], [250, 25.8], [350, 31.4], [450, 13.0], [550, 4.7], [650, 2.3], [800, 1.8], [1000, 0.6], [null, 0.2]]}, "30": {"label": "30대", "basis": "국가데이터처 2024년 12월 · 30대 월 보수 연봉 환산", "avgMonthly": 397, "medianMonthly": {"30~34세": 333, "35~39세": 372}, "brackets": [[85, 5.5], [150, 4.3], [250, 15.6], [350, 25.2], [450, 19.5], [550, 12.2], [650, 6.4], [800, 5.2], [1000, 3.4], [null, 2.6]]}, "40": {"label": "40대", "basis": "국가데이터처 2024년 12월 · 40대 월 보수 연봉 환산", "avgMonthly": 469, "medianMonthly": {"40~44세": 389, "45~49세": 368}, "brackets": [[85, 6.9], [150, 6.2], [250, 16.8], [350, 16.2], [450, 12.1], [550, 10.9], [650, 9.5], [800, 8.9], [1000, 5.5], [null, 7.0]]}, "50": {"label": "50대+", "basis": "국가데이터처 2024년 12월 · 50대(50~59세) 월 보수 연봉 환산", "avgMonthly": 445, "medianMonthly": {"50~54세": 324, "55~59세": 287}, "brackets": [[85, 9.6], [150, 8.9], [250, 21.0], [350, 17.1], [450, 9.1], [550, 6.8], [650, 5.4], [800, 8.2], [1000, 6.0], [null, 7.8]]}}};</script>
+<script>
+(function () {
+  if (window.SalaryReport) SalaryReport.init({ stats: window.SALARY_STATS, taxCalc: window.TaxCalc });
+})();
+</script>
+</body>
+</html>
