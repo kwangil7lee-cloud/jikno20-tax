@@ -19,7 +19,10 @@ class IndexListTest(unittest.TestCase):
         # Cloudflare Pages의 clean URL(/salary/5000)로 내부 링크를 유지한다
         links = re.findall(r'href="/salary/\d+"', self.html)
         self.assertEqual(len(links), 121)
-        self.assertNotIn('.html"', self.html)
+        # 연봉 상세 링크에는 .html을 붙이지 않는다 (월급 성적표 단독 진입 링크 /salary.html는 예외)
+        self.assertNotRegex(self.html, r'href="/salary/\d+\.html"')
+        self.assertIn('href="/salary.html"', self.html)
+        self.assertIn("내 월급 성적표 보기 →", self.html)
 
     def test_og_and_canonical_meta(self):
         self.assertIn('<link rel="canonical" href="https://jikno20-tax.pages.dev/">', self.html)
